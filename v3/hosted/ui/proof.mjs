@@ -1,3 +1,4 @@
+// Deployment injects the project's public anon JWT at __PUBLIC_ANON_KEY__ (not a private/service key).
 import {trustedCuratedKey as pin} from './proof-key.mjs';
 const $=id=>document.getElementById(id);
 const selector=$('server-fixture'),button=$('server-run'),status=$('server-result'),detail=$('server-detail');
@@ -35,7 +36,7 @@ let latest=0;
 button.addEventListener('click',async()=>{
  const version=++latest;button.disabled=true;status.textContent='Contacting the live PostgreSQL staging service…';detail.textContent='';
  try{
- const r=await fetch('/folio/v3-api/proof?fixture='+encodeURIComponent(selector.value),{cache:'no-store',signal:AbortSignal.timeout(10000)});
+ const r=await fetch('https://cqxtkeflcmydwdtkkjwh.supabase.co/functions/v1/portfolio-v3/proof?fixture='+encodeURIComponent(selector.value),{cache:'no-store',signal:AbortSignal.timeout(20000),headers:{apikey:"__PUBLIC_ANON_KEY__",Authorization:'Bearer '+"__PUBLIC_ANON_KEY__",Accept:'application/json'}});
  if(!r.ok)throw Error('Server returned '+r.status);
  const d=await r.json();if(version!==latest)return;
  await verify(d);
