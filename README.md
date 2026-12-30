@@ -7,6 +7,11 @@
 
 The public free staging endpoint recomputes three signed, synthetic scenarios from PostgreSQL; no operator mutations, customer data or real actions are exposed. The previous five-study adapter pipeline is retained below as historical research, not the current standalone product or an integration of five hosted products.
 
+[Complete portfolio index: six featured systems and eight supporting studies](https://github.com/manazafzal/frontier-enterprise-ai/blob/main/PORTFOLIO.md)
+
+<details>
+<summary><strong>Historical v1 reference (retained)</strong></summary>
+
 ## Historical v1 reference (retained)
 
 ProofWeave builds on five independent studies in a bounded decision-recovery workflow. The local pipeline invokes a pinned snapshot of the published Agent Gateway code and uses separately implemented adapters for the other four study roles; it does not integrate five hosted products. The browser workbench runs only the scheduling model. The interactive research application is available at [manazafzal.com.au/experiment/](https://manazafzal.com.au/experiment/). The repository URL retains the original working name, Last Review Slot.
@@ -51,3 +56,5 @@ The reference model is one reviewer, up to three drafts, four unit-time slots, e
 
 ### Browser application
 `web-experiment/` is a separate interactive client-side implementation of the finite scheduling model, not the transactional Python service. It runs the algorithm and verifies every declared branch in the browser; no personal data or external actions. `node --test web-experiment/test.mjs` runs seven tests and reproduces the Python grid counts. Served on a static HTTP origin, open `web-experiment/index.html`. The raw paired traces and integrated pipeline traces are regenerated locally by the test commands; compact summary files are preserved here to avoid duplicating multi-megabyte generated output.
+
+</details>
