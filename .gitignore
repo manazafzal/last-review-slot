@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+node_modules/
+research/task05-paired-traces.json
+integration/pipeline-results.json
+research/Explore.html
+research/grid.csv
+research/robustness.csv
+research/questions.csv
+Demo.html

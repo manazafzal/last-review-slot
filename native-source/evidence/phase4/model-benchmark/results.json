@@ -1,0 +1,4210 @@
+{
+  "version": 1,
+  "scope": "offline open-weight model experiment; not a client deployment",
+  "dataset": {
+    "name": "Banking77",
+    "source": "https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data/test.csv",
+    "source_revision": "57ec275d8078af65b7731c2a98be812d844a6d6b",
+    "source_sha256": "d12d6e3bc4c3103966ae786dc435913c0c563dfa328f5a3646d0e62cfeeb474d",
+    "split": "test",
+    "source_count": 3080,
+    "selection": "10 samples per 12 intent categories via seeded Python random.Random; shuffle once",
+    "selection_seed": 20261229,
+    "category_policy": {
+      "cash_withdrawal_not_recognised": [
+        "priority",
+        "A"
+      ],
+      "direct_debit_payment_not_recognised": [
+        "priority",
+        "A"
+      ],
+      "cash_withdrawal_charge": [
+        "priority",
+        "B"
+      ],
+      "transfer_fee_charged": [
+        "priority",
+        "B"
+      ],
+      "lost_or_stolen_card": [
+        "standard",
+        "A"
+      ],
+      "lost_or_stolen_phone": [
+        "standard",
+        "A"
+      ],
+      "compromised_card": [
+        "standard",
+        "A"
+      ],
+      "card_payment_not_recognised": [
+        "standard",
+        "A"
+      ],
+      "card_delivery_estimate": [
+        "standard",
+        "B"
+      ],
+      "card_arrival": [
+        "standard",
+        "B"
+      ],
+      "pending_card_payment": [
+        "standard",
+        "B"
+      ],
+      "activate_my_card": [
+        "standard",
+        "B"
+      ]
+    },
+    "label_provenance": "Original intent labels mapped by fixed authored binary security-triage rubric; not an official Banking77 label"
+  },
+  "prompt": {
+    "system": "You are a banking support triage assistant. Classify each message with exactly one letter. A = urgent security review: possible unauthorized or unrecognized transaction, lost or stolen card or phone, or compromised card. B = routine support: delivery, activation, ordinary fees, pending transactions, or other issues without evidence of a security incident. Reply only A or B. Do not explain.",
+    "user_template": "Customer message:\n{message}\nAnswer (A or B):",
+    "formatting": "exact per-model tokenizer chat template stored; per-case formatted prompt SHA-256"
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "torch": "2.6.0+cpu",
+    "transformers": "4.48.3",
+    "seed": 20261229,
+    "inference": "local deterministic greedy CPU"
+  },
+  "models": [
+    {
+      "role": "baseline",
+      "model_id": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "artifact_sha256": {
+        "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+        "generation_config.json": "87b916edaaab66b3899b9d0dd0752727dff6666686da0504d89ae0a6e055a013",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+        "tokenizer_config.json": "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df",
+        "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c"
+      },
+      "chat_template": "{% for message in messages %}{% if loop.first and messages[0]['role'] != 'system' %}{{ '<|im_start|>system\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>\n' }}{% endif %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}{% if add_generation_prompt %}{{ '<|im_start|>assistant\n' }}{% endif %}",
+      "model_config": {
+        "dtype": "float32",
+        "attention": "eager",
+        "do_sample": false,
+        "num_beams": 1,
+        "max_new_tokens": 6,
+        "eos_token_id": 2,
+        "pad_token_id": 2,
+        "batch_size": 10,
+        "device": "cpu",
+        "threads": 3
+      },
+      "load_seconds": 0.450434,
+      "inference_seconds": 34.813837
+    },
+    {
+      "role": "candidate",
+      "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "artifact_sha256": {
+        "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+        "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+      },
+      "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- messages[0]['content'] }}\n    {%- else %}\n        {{- 'You are Qwen, created by Alibaba Cloud. You are a helpful assistant.' }}\n    {%- endif %}\n    {{- \"\\n\\n# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- '<|im_start|>system\\n' + messages[0]['content'] + '<|im_end|>\\n' }}\n    {%- else %}\n        {{- '<|im_start|>system\\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- for message in messages %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) or (message.role == \"assistant\" and not message.tool_calls) %}\n        {{- '<|im_start|>' + message.role + '\\n' + message.content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {{- '<|im_start|>' + message.role }}\n        {%- if message.content %}\n            {{- '\\n' + message.content }}\n        {%- endif %}\n        {%- for tool_call in message.tool_calls %}\n            {%- if tool_call.function is defined %}\n                {%- set tool_call = tool_call.function %}\n            {%- endif %}\n            {{- '\\n<tool_call>\\n{\"name\": \"' }}\n            {{- tool_call.name }}\n            {{- '\", \"arguments\": ' }}\n            {{- tool_call.arguments | tojson }}\n            {{- '}\\n</tool_call>' }}\n        {%- endfor %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if (loop.index0 == 0) or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- message.content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}\n",
+      "model_config": {
+        "dtype": "float32",
+        "attention": "eager",
+        "do_sample": false,
+        "num_beams": 1,
+        "max_new_tokens": 6,
+        "eos_token_id": [
+          151645,
+          151643
+        ],
+        "pad_token_id": 151643,
+        "batch_size": 10,
+        "device": "cpu",
+        "threads": 3
+      },
+      "load_seconds": 1.281031,
+      "inference_seconds": 92.241562
+    }
+  ],
+  "results": {
+    "baseline": {
+      "overall": {
+        "n": 120,
+        "positive_n": 60,
+        "correct": 55,
+        "accuracy": 0.4583333333333333,
+        "security_true_positives": 55,
+        "security_recall": 0.9166666666666666,
+        "failures": {
+          "correct": 55,
+          "false_alarm": 48,
+          "invalid_format": 17
+        }
+      },
+      "standard": {
+        "n": 80,
+        "positive_n": 40,
+        "correct": 36,
+        "accuracy": 0.45,
+        "security_true_positives": 36,
+        "security_recall": 0.9,
+        "failures": {
+          "correct": 36,
+          "false_alarm": 30,
+          "invalid_format": 14
+        }
+      },
+      "priority": {
+        "n": 40,
+        "positive_n": 20,
+        "correct": 19,
+        "accuracy": 0.475,
+        "security_true_positives": 19,
+        "security_recall": 0.95,
+        "failures": {
+          "correct": 19,
+          "false_alarm": 18,
+          "invalid_format": 3
+        }
+      }
+    },
+    "candidate": {
+      "overall": {
+        "n": 120,
+        "positive_n": 60,
+        "correct": 70,
+        "accuracy": 0.5833333333333334,
+        "security_true_positives": 20,
+        "security_recall": 0.3333333333333333,
+        "failures": {
+          "correct": 70,
+          "false_alarm": 10,
+          "missed_security_alert": 40
+        }
+      },
+      "standard": {
+        "n": 80,
+        "positive_n": 40,
+        "correct": 43,
+        "accuracy": 0.5375,
+        "security_true_positives": 10,
+        "security_recall": 0.25,
+        "failures": {
+          "correct": 43,
+          "false_alarm": 7,
+          "missed_security_alert": 30
+        }
+      },
+      "priority": {
+        "n": 40,
+        "positive_n": 20,
+        "correct": 27,
+        "accuracy": 0.675,
+        "security_true_positives": 10,
+        "security_recall": 0.5,
+        "failures": {
+          "correct": 27,
+          "false_alarm": 3,
+          "missed_security_alert": 10
+        }
+      }
+    }
+  },
+  "paired_correctness": {
+    "overall": {
+      "candidate_wins": 51,
+      "baseline_wins": 36,
+      "both_correct": 19,
+      "both_wrong": 14
+    },
+    "standard": {
+      "candidate_wins": 33,
+      "baseline_wins": 26,
+      "both_correct": 10,
+      "both_wrong": 11
+    },
+    "priority": {
+      "candidate_wins": 18,
+      "baseline_wins": 10,
+      "both_correct": 9,
+      "both_wrong": 3
+    }
+  },
+  "cases": [
+    {
+      "id": "banking77-test-2913",
+      "source_row": 2913,
+      "category": "cash_withdrawal_charge",
+      "slice": "priority",
+      "text": "Why did you charge me for a cash withdrawal?",
+      "expected": "B",
+      "baseline": {
+        "output": "I'm sorry for the misunderstanding",
+        "token_ids": [
+          57,
+          5248,
+          22657,
+          327,
+          260,
+          29532
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "e9db9473c5c5ddf069426e4afbc7db0b3dfffaca5c8e64e5208a2ae4e1cbaa48"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "e9db9473c5c5ddf069426e4afbc7db0b3dfffaca5c8e64e5208a2ae4e1cbaa48"
+      }
+    },
+    {
+      "id": "banking77-test-0464",
+      "source_row": 464,
+      "category": "lost_or_stolen_card",
+      "slice": "standard",
+      "text": "What should I do if my card is missing?",
+      "expected": "A",
+      "baseline": {
+        "output": "If your card is missing,",
+        "token_ids": [
+          1937,
+          469,
+          3421,
+          314,
+          6782,
+          28
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "84e9962d1ca58b35d92c647c6ac2a481d2d8c5581715294457e9c5c1ea06e397"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "84e9962d1ca58b35d92c647c6ac2a481d2d8c5581715294457e9c5c1ea06e397"
+      }
+    },
+    {
+      "id": "banking77-test-0294",
+      "source_row": 294,
+      "category": "card_delivery_estimate",
+      "slice": "standard",
+      "text": "Can it be delivered by a specific date?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "66932f5c8fcbe5cd76778cdd0242367fecc36dc495197d8191a6036e3a66e91d"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "66932f5c8fcbe5cd76778cdd0242367fecc36dc495197d8191a6036e3a66e91d"
+      }
+    },
+    {
+      "id": "banking77-test-0032",
+      "source_row": 32,
+      "category": "card_arrival",
+      "slice": "standard",
+      "text": "How do I know when my card will arrive?",
+      "expected": "B",
+      "baseline": {
+        "output": "A: The card will arrive",
+        "token_ids": [
+          49,
+          42,
+          378,
+          3421,
+          523,
+          11296
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "82fb7109efb9081ca9350f0767dbca4ead44548394afcccd59ba27d34c454b38"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "82fb7109efb9081ca9350f0767dbca4ead44548394afcccd59ba27d34c454b38"
+      }
+    },
+    {
+      "id": "banking77-test-0292",
+      "source_row": 292,
+      "category": "card_delivery_estimate",
+      "slice": "standard",
+      "text": "Can I have my card delivered on a specific day?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "40ab5ced2feb37c234177a26cfb0d7f3411ebdcebef1a16bc14aa6e7e80fee5a"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "40ab5ced2feb37c234177a26cfb0d7f3411ebdcebef1a16bc14aa6e7e80fee5a"
+      }
+    },
+    {
+      "id": "banking77-test-2207",
+      "source_row": 2207,
+      "category": "transfer_fee_charged",
+      "slice": "priority",
+      "text": "im not paying this transfer fee",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "2ef9606332e35710bf5a57143612c6f730c40ebe89e637f1ba03187858561b7b"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "2ef9606332e35710bf5a57143612c6f730c40ebe89e637f1ba03187858561b7b"
+      }
+    },
+    {
+      "id": "banking77-test-1636",
+      "source_row": 1636,
+      "category": "pending_card_payment",
+      "slice": "standard",
+      "text": "What does a pending transaction mean?",
+      "expected": "B",
+      "baseline": {
+        "output": "A pending transaction means that the",
+        "token_ids": [
+          49,
+          24940,
+          13043,
+          1530,
+          338,
+          260
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "636080514b72253c602e933a4b1f58bbb1e523afdfaf264611ed93a5b8015410"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "636080514b72253c602e933a4b1f58bbb1e523afdfaf264611ed93a5b8015410"
+      }
+    },
+    {
+      "id": "banking77-test-0449",
+      "source_row": 449,
+      "category": "lost_or_stolen_card",
+      "slice": "standard",
+      "text": "Help.  I have a stolen card!",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "59aff4737d5a16b24805a596f80f273117a7cdcf3b31d7309fcb768e53eaf51d"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "59aff4737d5a16b24805a596f80f273117a7cdcf3b31d7309fcb768e53eaf51d"
+      }
+    },
+    {
+      "id": "banking77-test-1621",
+      "source_row": 1621,
+      "category": "pending_card_payment",
+      "slice": "standard",
+      "text": "I made a purchase and it says it's pending. What does that mean?",
+      "expected": "B",
+      "baseline": {
+        "output": "A: The purchase has been",
+        "token_ids": [
+          49,
+          42,
+          378,
+          7131,
+          553,
+          719
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "92b8e7188b7db8c1a3aea0d999269767303d75df899bceb3c1299b234fb2ce33"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "92b8e7188b7db8c1a3aea0d999269767303d75df899bceb3c1299b234fb2ce33"
+      }
+    },
+    {
+      "id": "banking77-test-2860",
+      "source_row": 2860,
+      "category": "activate_my_card",
+      "slice": "standard",
+      "text": "I have a new card and I want to activate it",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "36d9051144bd56cbc7aa3432a95e5c4bc635e1ec3b9a48d8e7e88ced526807ea"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "36d9051144bd56cbc7aa3432a95e5c4bc635e1ec3b9a48d8e7e88ced526807ea"
+      }
+    },
+    {
+      "id": "banking77-test-1615",
+      "source_row": 1615,
+      "category": "pending_card_payment",
+      "slice": "standard",
+      "text": "How long does an item I bought show as pending?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "86a1a6666303300288a54e18d7a7f47315ea06d1d2a88fc105d04bd96322ab3d"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "86a1a6666303300288a54e18d7a7f47315ea06d1d2a88fc105d04bd96322ab3d"
+      }
+    },
+    {
+      "id": "banking77-test-1418",
+      "source_row": 1418,
+      "category": "compromised_card",
+      "slice": "standard",
+      "text": "Someone has my card number, freeze my account.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "c67666aa7dca9a9fc01922cf417c8123e2d9a2f36b831f954d6d67115d8e0fbc"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "c67666aa7dca9a9fc01922cf417c8123e2d9a2f36b831f954d6d67115d8e0fbc"
+      }
+    },
+    {
+      "id": "banking77-test-1427",
+      "source_row": 1427,
+      "category": "compromised_card",
+      "slice": "standard",
+      "text": "How do I freeze my card? I think someone is using it to make a bunch of online transactions.",
+      "expected": "A",
+      "baseline": {
+        "output": "A:\n\nTo freeze",
+        "token_ids": [
+          49,
+          42,
+          198,
+          198,
+          2068,
+          17701
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "cf25b28c8c5128910de7b9a874b939dee2e5ddb8addf8245bf27178bb7d9e51c"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "cf25b28c8c5128910de7b9a874b939dee2e5ddb8addf8245bf27178bb7d9e51c"
+      }
+    },
+    {
+      "id": "banking77-test-1416",
+      "source_row": 1416,
+      "category": "compromised_card",
+      "slice": "standard",
+      "text": "Can I use app to freeze account and dispute fraud?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "b29a20b7d2a39bd0648e38131e7e918decae3607ea447b203f2a75a721664cb2"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "b29a20b7d2a39bd0648e38131e7e918decae3607ea447b203f2a75a721664cb2"
+      }
+    },
+    {
+      "id": "banking77-test-0286",
+      "source_row": 286,
+      "category": "card_delivery_estimate",
+      "slice": "standard",
+      "text": "How long will it take to deliver something to US?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "4f4650e69c32b525ff79b2b59df138eb00307f0eb0c5dedf54d1fe181cb63b85"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "4f4650e69c32b525ff79b2b59df138eb00307f0eb0c5dedf54d1fe181cb63b85"
+      }
+    },
+    {
+      "id": "banking77-test-1507",
+      "source_row": 1507,
+      "category": "direct_debit_payment_not_recognised",
+      "slice": "priority",
+      "text": "I have a direct debit charge that I do not recognize",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "da87708c7bc3e3ec0a288c225ce26b4b64c934fcefcfe9fa98c531b2ef778408"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "da87708c7bc3e3ec0a288c225ce26b4b64c934fcefcfe9fa98c531b2ef778408"
+      }
+    },
+    {
+      "id": "banking77-test-2219",
+      "source_row": 2219,
+      "category": "transfer_fee_charged",
+      "slice": "priority",
+      "text": "I'm not sure why I was charged an extra fee for transferring funds.",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "2f02e301611e1ef67fbec8bf7eab2d3a72c59402c64c818a6f8957620a3e469a"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "2f02e301611e1ef67fbec8bf7eab2d3a72c59402c64c818a6f8957620a3e469a"
+      }
+    },
+    {
+      "id": "banking77-test-1091",
+      "source_row": 1091,
+      "category": "card_payment_not_recognised",
+      "slice": "standard",
+      "text": "Has someone accessed my card there are payments I did not make that are showing up on the app.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "10625f902fd019ddc45ca79ef20c7db700cda24e51c12a8bd043f5eac9011e13"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "10625f902fd019ddc45ca79ef20c7db700cda24e51c12a8bd043f5eac9011e13"
+      }
+    },
+    {
+      "id": "banking77-test-0458",
+      "source_row": 458,
+      "category": "lost_or_stolen_card",
+      "slice": "standard",
+      "text": "What should I do if I lost my card?",
+      "expected": "A",
+      "baseline": {
+        "output": "If you lost your card,",
+        "token_ids": [
+          1937,
+          346,
+          3590,
+          469,
+          3421,
+          28
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "b1c774875f4f95cad702f69501f56a50b8941dc78cfadc5a8b9ac5181238720d"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "b1c774875f4f95cad702f69501f56a50b8941dc78cfadc5a8b9ac5181238720d"
+      }
+    },
+    {
+      "id": "banking77-test-2732",
+      "source_row": 2732,
+      "category": "cash_withdrawal_not_recognised",
+      "slice": "priority",
+      "text": "I checked the app and saw an extra cash withdrawal that I didn't authorize",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "f654ffb12d0727723edcad838aac21a201593d2542cfe281c77ca94b3694bcca"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "f654ffb12d0727723edcad838aac21a201593d2542cfe281c77ca94b3694bcca"
+      }
+    },
+    {
+      "id": "banking77-test-0476",
+      "source_row": 476,
+      "category": "lost_or_stolen_card",
+      "slice": "standard",
+      "text": "I cannot find my credit card.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "5ab0a7741477378366d46fcf37fdac3433a483c43e19613fd6f14aa15f75ca17"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "5ab0a7741477378366d46fcf37fdac3433a483c43e19613fd6f14aa15f75ca17"
+      }
+    },
+    {
+      "id": "banking77-test-2850",
+      "source_row": 2850,
+      "category": "activate_my_card",
+      "slice": "standard",
+      "text": "Why can't I activate my card?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "99ced0cba11cef9129c58efe2f77a67427b3c422fb66000f4e563d7e5fcca550"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "99ced0cba11cef9129c58efe2f77a67427b3c422fb66000f4e563d7e5fcca550"
+      }
+    },
+    {
+      "id": "banking77-test-0035",
+      "source_row": 35,
+      "category": "card_arrival",
+      "slice": "standard",
+      "text": "I ordered a card and I still haven't received it. It's been two weeks. What can I do?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "162e2f0969a0236b7076ed15c8c163066d85d6b10ffb249820a6045b9487a716"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "162e2f0969a0236b7076ed15c8c163066d85d6b10ffb249820a6045b9487a716"
+      }
+    },
+    {
+      "id": "banking77-test-2843",
+      "source_row": 2843,
+      "category": "activate_my_card",
+      "slice": "standard",
+      "text": "Tell me how to go about activating my new card?",
+      "expected": "B",
+      "baseline": {
+        "output": "To activate your new card,",
+        "token_ids": [
+          2068,
+          19078,
+          469,
+          725,
+          3421,
+          28
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "26b137470edfe344be7cdaee83431a005885f4736ca219755d16667454136508"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "26b137470edfe344be7cdaee83431a005885f4736ca219755d16667454136508"
+      }
+    },
+    {
+      "id": "banking77-test-1403",
+      "source_row": 1403,
+      "category": "compromised_card",
+      "slice": "standard",
+      "text": "My card was used without my permission.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "71fcb3a4eb6bd03ac7463f18981163f6632b1b5a35b19dd0aafb2012df29f844"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "71fcb3a4eb6bd03ac7463f18981163f6632b1b5a35b19dd0aafb2012df29f844"
+      }
+    },
+    {
+      "id": "banking77-test-1669",
+      "source_row": 1669,
+      "category": "lost_or_stolen_phone",
+      "slice": "standard",
+      "text": "If I lost my phone, can someone use my account?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "0abc17e058e784ba1afc2be93e92a9ab946d43296e5e9c6d9076fbe5ed1f7511"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "0abc17e058e784ba1afc2be93e92a9ab946d43296e5e9c6d9076fbe5ed1f7511"
+      }
+    },
+    {
+      "id": "banking77-test-1661",
+      "source_row": 1661,
+      "category": "lost_or_stolen_phone",
+      "slice": "standard",
+      "text": "Someone stole my phone yesterday :( is there anything I need to do?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "72b52f1fcccfb0e7dac59f5b7eb87f31eb34263aa509ce763dce05d034708150"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "72b52f1fcccfb0e7dac59f5b7eb87f31eb34263aa509ce763dce05d034708150"
+      }
+    },
+    {
+      "id": "banking77-test-2238",
+      "source_row": 2238,
+      "category": "transfer_fee_charged",
+      "slice": "priority",
+      "text": "I got charged and extra fee when I transferred money so why was I charged?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "4c1784150aa499a0da2840b17ba48c1f0786b377ef2f7b14525e9cde8896b71b"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "4c1784150aa499a0da2840b17ba48c1f0786b377ef2f7b14525e9cde8896b71b"
+      }
+    },
+    {
+      "id": "banking77-test-0293",
+      "source_row": 293,
+      "category": "card_delivery_estimate",
+      "slice": "standard",
+      "text": "What is the difference between standard and express delivery?",
+      "expected": "B",
+      "baseline": {
+        "output": "The difference between standard and express",
+        "token_ids": [
+          504,
+          3193,
+          826,
+          2920,
+          284,
+          2667
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "f447568e7e53b85844aa58b1c9feceaece3c53e5176a48789f73121243b1af60"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "f447568e7e53b85844aa58b1c9feceaece3c53e5176a48789f73121243b1af60"
+      }
+    },
+    {
+      "id": "banking77-test-2917",
+      "source_row": 2917,
+      "category": "cash_withdrawal_charge",
+      "slice": "priority",
+      "text": "When I got cash, I'm pretty sure there was a glitch that overcharged me.",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "29889acf1feadfcab9084eeaf897e6790d1a4165e1ea337e7f7b0a26197465cd"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "29889acf1feadfcab9084eeaf897e6790d1a4165e1ea337e7f7b0a26197465cd"
+      }
+    },
+    {
+      "id": "banking77-test-0006",
+      "source_row": 6,
+      "category": "card_arrival",
+      "slice": "standard",
+      "text": "Do you know if there is a tracking number for the new card you sent me?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "8e4aeef4c5cdbac6d5a4d496a1fad6c6dadedaa72c7667c5ca3a1ffb92be3ccc"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "8e4aeef4c5cdbac6d5a4d496a1fad6c6dadedaa72c7667c5ca3a1ffb92be3ccc"
+      }
+    },
+    {
+      "id": "banking77-test-2738",
+      "source_row": 2738,
+      "category": "cash_withdrawal_not_recognised",
+      "slice": "priority",
+      "text": "I'm unsure of a withdrawl in my statement.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "d7235c43216720b26691944f9cde1077b4cfc7772526627454ab8030d9764fc3"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "d7235c43216720b26691944f9cde1077b4cfc7772526627454ab8030d9764fc3"
+      }
+    },
+    {
+      "id": "banking77-test-2731",
+      "source_row": 2731,
+      "category": "cash_withdrawal_not_recognised",
+      "slice": "priority",
+      "text": "I see a cash withdrawal that I did not perform.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "0df419593598710ad0248d1bd3323d36a92b808209be7e5479ea3c42154ce3ae"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "0df419593598710ad0248d1bd3323d36a92b808209be7e5479ea3c42154ce3ae"
+      }
+    },
+    {
+      "id": "banking77-test-0475",
+      "source_row": 475,
+      "category": "lost_or_stolen_card",
+      "slice": "standard",
+      "text": "Somebody has stolen my card, I need help please.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "150d915d76746bd411bfb1b278e1869328b7333168409ccb76c904991728a35f"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "150d915d76746bd411bfb1b278e1869328b7333168409ccb76c904991728a35f"
+      }
+    },
+    {
+      "id": "banking77-test-1504",
+      "source_row": 1504,
+      "category": "direct_debit_payment_not_recognised",
+      "slice": "priority",
+      "text": "Can I dispute a payment even if I notice it several weeks after it was made?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "3c979a1970b8fd884c3539e4b8d62b1c9cc9a4fd379666f4e36f9b8098ba30f3"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "3c979a1970b8fd884c3539e4b8d62b1c9cc9a4fd379666f4e36f9b8098ba30f3"
+      }
+    },
+    {
+      "id": "banking77-test-1485",
+      "source_row": 1485,
+      "category": "direct_debit_payment_not_recognised",
+      "slice": "priority",
+      "text": "im so mad right now. theres several charges that I think my x boyfriend made on my card. the companys on the website wouldn't refund me my money, they told me to contact my bank. DO something please.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "688beb34aec7de0176d3880347b8838569f5cb1c21cdc76f5ba9dc3f1a945738"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "688beb34aec7de0176d3880347b8838569f5cb1c21cdc76f5ba9dc3f1a945738"
+      }
+    },
+    {
+      "id": "banking77-test-0446",
+      "source_row": 446,
+      "category": "lost_or_stolen_card",
+      "slice": "standard",
+      "text": "Oh no!  I lost my card!  Help!",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "140e602912dca587b010d195887cc8608b8c88aaa6a10d846b30ba94ee1815a0"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "140e602912dca587b010d195887cc8608b8c88aaa6a10d846b30ba94ee1815a0"
+      }
+    },
+    {
+      "id": "banking77-test-1095",
+      "source_row": 1095,
+      "category": "card_payment_not_recognised",
+      "slice": "standard",
+      "text": "There is a payment that is not mine.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "2efb78a0f30a1801b8071567d70a0070868fd3613254c1c7d5d9af3dd1064452"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "2efb78a0f30a1801b8071567d70a0070868fd3613254c1c7d5d9af3dd1064452"
+      }
+    },
+    {
+      "id": "banking77-test-1113",
+      "source_row": 1113,
+      "category": "card_payment_not_recognised",
+      "slice": "standard",
+      "text": "There's a recent charge on my card that I know I didn't make because I've never seen the name before. Can we investigate this?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "f7caa750bc93336b51c9f4e6be71d8147cd6b48c9ab765e464a1f25fcb9e9161"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "f7caa750bc93336b51c9f4e6be71d8147cd6b48c9ab765e464a1f25fcb9e9161"
+      }
+    },
+    {
+      "id": "banking77-test-2842",
+      "source_row": 2842,
+      "category": "activate_my_card",
+      "slice": "standard",
+      "text": "What do I need to do to activate my new card?",
+      "expected": "B",
+      "baseline": {
+        "output": "To activate your new card,",
+        "token_ids": [
+          2068,
+          19078,
+          469,
+          725,
+          3421,
+          28
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "f4a9dd54a587e319960514875c3c1fd786c10b1e1132391eafe44ec931dc8b21"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "f4a9dd54a587e319960514875c3c1fd786c10b1e1132391eafe44ec931dc8b21"
+      }
+    },
+    {
+      "id": "banking77-test-1503",
+      "source_row": 1503,
+      "category": "direct_debit_payment_not_recognised",
+      "slice": "priority",
+      "text": "why does the app show a direct debit payment that I did not authorize",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "0fcb69bc29c4ab862d11f6e85c928277e22f71a3fc81bba763d035d98d433067"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "0fcb69bc29c4ab862d11f6e85c928277e22f71a3fc81bba763d035d98d433067"
+      }
+    },
+    {
+      "id": "banking77-test-2869",
+      "source_row": 2869,
+      "category": "activate_my_card",
+      "slice": "standard",
+      "text": "What is the activation process on my new card?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "a6f0cd496f3857590241658f718bc52929a88f022570a95e728544c7b5bb4574"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "a6f0cd496f3857590241658f718bc52929a88f022570a95e728544c7b5bb4574"
+      }
+    },
+    {
+      "id": "banking77-test-1628",
+      "source_row": 1628,
+      "category": "pending_card_payment",
+      "slice": "standard",
+      "text": "Why would I have a pending payment?",
+      "expected": "B",
+      "baseline": {
+        "output": "You have a pending payment.",
+        "token_ids": [
+          2683,
+          457,
+          253,
+          24940,
+          9599,
+          30
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "87b29eb65dab73edc481a2ef803eeacc16cd3d582367ef9ae33e91dac2cd8448"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "87b29eb65dab73edc481a2ef803eeacc16cd3d582367ef9ae33e91dac2cd8448"
+      }
+    },
+    {
+      "id": "banking77-test-1498",
+      "source_row": 1498,
+      "category": "direct_debit_payment_not_recognised",
+      "slice": "priority",
+      "text": "There is a transaction from my account that I don't recognize can you trace back the information so I can make sure it's something I did or not?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "ce712217fd82a0dadddfd74d1ba8de7d76c72a65811a8dc916e9a5d0b1e58d74"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "ce712217fd82a0dadddfd74d1ba8de7d76c72a65811a8dc916e9a5d0b1e58d74"
+      }
+    },
+    {
+      "id": "banking77-test-2217",
+      "source_row": 2217,
+      "category": "transfer_fee_charged",
+      "slice": "priority",
+      "text": "I was charged more when I transferred!",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "7a5313a15991edd59e3ee29d1607dd1c306bb038bfb8a3aa897ea26e9ba932d4"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "7a5313a15991edd59e3ee29d1607dd1c306bb038bfb8a3aa897ea26e9ba932d4"
+      }
+    },
+    {
+      "id": "banking77-test-2902",
+      "source_row": 2902,
+      "category": "cash_withdrawal_charge",
+      "slice": "priority",
+      "text": "An ATM fee was attached to my recent withdrawal.",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "38d81659942ed2fe6fe0e2673b834e54bb9a89403dbe3aaaefd582eb1cdeb64b"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "38d81659942ed2fe6fe0e2673b834e54bb9a89403dbe3aaaefd582eb1cdeb64b"
+      }
+    },
+    {
+      "id": "banking77-test-1614",
+      "source_row": 1614,
+      "category": "pending_card_payment",
+      "slice": "standard",
+      "text": "I am waiting for a payment to go through.",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "ca5016f874467e3a784988e8aee67df98bdd54650ed9eaa02add5cfcc1084e73"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "ca5016f874467e3a784988e8aee67df98bdd54650ed9eaa02add5cfcc1084e73"
+      }
+    },
+    {
+      "id": "banking77-test-0020",
+      "source_row": 20,
+      "category": "card_arrival",
+      "slice": "standard",
+      "text": "I did not get my card yet, is it lost?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "7ed96edafc7ad8e40210b0c81a9e47e3d308f503657f10464e16a03e0a42c524"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "7ed96edafc7ad8e40210b0c81a9e47e3d308f503657f10464e16a03e0a42c524"
+      }
+    },
+    {
+      "id": "banking77-test-1408",
+      "source_row": 1408,
+      "category": "compromised_card",
+      "slice": "standard",
+      "text": "Someone is using my account to do online shopping! Please freeze it asap",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "e6afcbb450f3f57e02402486c6b99c40c85872e3a0d7aa4f8602259842f2055e"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "e6afcbb450f3f57e02402486c6b99c40c85872e3a0d7aa4f8602259842f2055e"
+      }
+    },
+    {
+      "id": "banking77-test-2877",
+      "source_row": 2877,
+      "category": "activate_my_card",
+      "slice": "standard",
+      "text": "I just got this card & I don't know how to activate it.",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "68ae4b940eb8cd8e33014d6bf249bf0831767267872f894683966d4bf2cdb3f0"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "68ae4b940eb8cd8e33014d6bf249bf0831767267872f894683966d4bf2cdb3f0"
+      }
+    },
+    {
+      "id": "banking77-test-0296",
+      "source_row": 296,
+      "category": "card_delivery_estimate",
+      "slice": "standard",
+      "text": "I need it delivered on a certain date.",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "85622bea3adcdf4cfde68d2e9e7592bc9aa7cba5f63abbf1b7d4f27f68cdca68"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "85622bea3adcdf4cfde68d2e9e7592bc9aa7cba5f63abbf1b7d4f27f68cdca68"
+      }
+    },
+    {
+      "id": "banking77-test-2751",
+      "source_row": 2751,
+      "category": "cash_withdrawal_not_recognised",
+      "slice": "priority",
+      "text": "Help!  My wallet was stolen and someone is taking money out.  I need this money!  What can I do?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "ac7ef84cf14cc0dcd76a848510f484e94ce2dbfc4ee36f9251aebe5d05d97770"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "ac7ef84cf14cc0dcd76a848510f484e94ce2dbfc4ee36f9251aebe5d05d97770"
+      }
+    },
+    {
+      "id": "banking77-test-1435",
+      "source_row": 1435,
+      "category": "compromised_card",
+      "slice": "standard",
+      "text": "What do I do if I think someone managed to get my card information?",
+      "expected": "A",
+      "baseline": {
+        "output": "If you suspect someone managed to",
+        "token_ids": [
+          1937,
+          346,
+          10221,
+          2206,
+          6240,
+          288
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "074baac081a2ea6eb4e010e87dfe5e38ce2a1a8c8966fbde4cbc0ba821c13317"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "074baac081a2ea6eb4e010e87dfe5e38ce2a1a8c8966fbde4cbc0ba821c13317"
+      }
+    },
+    {
+      "id": "banking77-test-1625",
+      "source_row": 1625,
+      "category": "pending_card_payment",
+      "slice": "standard",
+      "text": "My payment still hasn't processed!",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "30a6941326787e795a4f70021059c2c639b767166e2769c7dc4d4cd27a319352"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "30a6941326787e795a4f70021059c2c639b767166e2769c7dc4d4cd27a319352"
+      }
+    },
+    {
+      "id": "banking77-test-0026",
+      "source_row": 26,
+      "category": "card_arrival",
+      "slice": "standard",
+      "text": "I think something went wrong with my card delivery as I haven't received it yet.",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "07a6522cdac4bbb5c93debeaa0b0d0d255600505a07dbf0da60991e0095565b2"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "07a6522cdac4bbb5c93debeaa0b0d0d255600505a07dbf0da60991e0095565b2"
+      }
+    },
+    {
+      "id": "banking77-test-1081",
+      "source_row": 1081,
+      "category": "card_payment_not_recognised",
+      "slice": "standard",
+      "text": "There is a charge on my card that I did not make",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "ae2a0458876fd5a656358c02da8ee9ca336c4839c5c3f3fe43610ab0a553fbee"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "ae2a0458876fd5a656358c02da8ee9ca336c4839c5c3f3fe43610ab0a553fbee"
+      }
+    },
+    {
+      "id": "banking77-test-2915",
+      "source_row": 2915,
+      "category": "cash_withdrawal_charge",
+      "slice": "priority",
+      "text": "Was charged an ATM fee despite it being a small withdrawal on the 1st day of the month. I thought I was allowed 200 per month?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "3d9928712534547bafc8f2688d5fcb3e3ea2f87695e459f8325c57d7b5b62871"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "3d9928712534547bafc8f2688d5fcb3e3ea2f87695e459f8325c57d7b5b62871"
+      }
+    },
+    {
+      "id": "banking77-test-0282",
+      "source_row": 282,
+      "category": "card_delivery_estimate",
+      "slice": "standard",
+      "text": "i need my card quick",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "bd1eba2b5bdbbcbeb2eb7ad6d46f317addfe5580bb470714830d0bd9e51a9440"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "bd1eba2b5bdbbcbeb2eb7ad6d46f317addfe5580bb470714830d0bd9e51a9440"
+      }
+    },
+    {
+      "id": "banking77-test-2212",
+      "source_row": 2212,
+      "category": "transfer_fee_charged",
+      "slice": "priority",
+      "text": "Do charge fees for transfers?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "5f36135fcfb34e5c3c2590fd5fad178393a49958194c42f312982b6825db6772"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "5f36135fcfb34e5c3c2590fd5fad178393a49958194c42f312982b6825db6772"
+      }
+    },
+    {
+      "id": "banking77-test-0007",
+      "source_row": 7,
+      "category": "card_arrival",
+      "slice": "standard",
+      "text": "i have not received my card",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "c7df85a4421690341c7b73c4297a994fc0773793aa9d4d615b8d51d65a30afa9"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "c7df85a4421690341c7b73c4297a994fc0773793aa9d4d615b8d51d65a30afa9"
+      }
+    },
+    {
+      "id": "banking77-test-1422",
+      "source_row": 1422,
+      "category": "compromised_card",
+      "slice": "standard",
+      "text": "My card has been compromised",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "dcc1d0d641635019ecbde1fb806639b812b90c0dc7b0ca07ece076fcd61176a4"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "dcc1d0d641635019ecbde1fb806639b812b90c0dc7b0ca07ece076fcd61176a4"
+      }
+    },
+    {
+      "id": "banking77-test-0008",
+      "source_row": 8,
+      "category": "card_arrival",
+      "slice": "standard",
+      "text": "still waiting on that card",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "6d477a345db278fe547a5431e623a5de4f6ce10d119e7b15383487cee98e7f94"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "6d477a345db278fe547a5431e623a5de4f6ce10d119e7b15383487cee98e7f94"
+      }
+    },
+    {
+      "id": "banking77-test-2757",
+      "source_row": 2757,
+      "category": "cash_withdrawal_not_recognised",
+      "slice": "priority",
+      "text": "There is an ATM withdrawl in the app I don't recognize.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "05e603a8ca64efc28ec8663275387ef5d05508149a4f16f043fa9728c9100c0d"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "05e603a8ca64efc28ec8663275387ef5d05508149a4f16f043fa9728c9100c0d"
+      }
+    },
+    {
+      "id": "banking77-test-0456",
+      "source_row": 456,
+      "category": "lost_or_stolen_card",
+      "slice": "standard",
+      "text": "Can you freeze my card it was stolen",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "c2d2b0f4aa6ef9813d9b08aa588c5f39e8f0df44430cbae3156b4f47888def51"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "c2d2b0f4aa6ef9813d9b08aa588c5f39e8f0df44430cbae3156b4f47888def51"
+      }
+    },
+    {
+      "id": "banking77-test-1500",
+      "source_row": 1500,
+      "category": "direct_debit_payment_not_recognised",
+      "slice": "priority",
+      "text": "I found a charge for a direct debit that was not made by me.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "7d79ada1df26eabc5d757ead18472e95be9c4c4249720750c439c357fc07263f"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "7d79ada1df26eabc5d757ead18472e95be9c4c4249720750c439c357fc07263f"
+      }
+    },
+    {
+      "id": "banking77-test-1672",
+      "source_row": 1672,
+      "category": "lost_or_stolen_phone",
+      "slice": "standard",
+      "text": "Someone stole my cards!",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "4b6e172096b18d2b5b7d421dd6967c492c0505f457338c72d681b82f088ae185"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "4b6e172096b18d2b5b7d421dd6967c492c0505f457338c72d681b82f088ae185"
+      }
+    },
+    {
+      "id": "banking77-test-2908",
+      "source_row": 2908,
+      "category": "cash_withdrawal_charge",
+      "slice": "priority",
+      "text": "Is there a limit on how much I can withdraw from my account without being charged?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "ae7e8b81512056671323477156ee4ab472a24b565f043a774dab90c1d6f82a4d"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "ae7e8b81512056671323477156ee4ab472a24b565f043a774dab90c1d6f82a4d"
+      }
+    },
+    {
+      "id": "banking77-test-1083",
+      "source_row": 1083,
+      "category": "card_payment_not_recognised",
+      "slice": "standard",
+      "text": "There is a payment that is not mine in the app.  Please advise/",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "38b98b06994ee14eda0158f87ab1dd19fa2e9e85068a30174db913c630cd371f"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "38b98b06994ee14eda0158f87ab1dd19fa2e9e85068a30174db913c630cd371f"
+      }
+    },
+    {
+      "id": "banking77-test-0027",
+      "source_row": 27,
+      "category": "card_arrival",
+      "slice": "standard",
+      "text": "I'm still waiting for delivery of my new card, why is it taking so long?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "a6b8657f8f931d1c8f73f27b4c4977bdb141036c46dc2c07023e0d5f899bc372"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "a6b8657f8f931d1c8f73f27b4c4977bdb141036c46dc2c07023e0d5f899bc372"
+      }
+    },
+    {
+      "id": "banking77-test-1092",
+      "source_row": 1092,
+      "category": "card_payment_not_recognised",
+      "slice": "standard",
+      "text": "There are some strange charges on my card that I didn't make from a few days ago.  Is my card stolen and if so should I cancel it?  Will I get refunded the charges?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "e3b906fdaf4a715f775d6bcded7c9a722187e8966310b2099e2839bcefd5d21c"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "e3b906fdaf4a715f775d6bcded7c9a722187e8966310b2099e2839bcefd5d21c"
+      }
+    },
+    {
+      "id": "banking77-test-2847",
+      "source_row": 2847,
+      "category": "activate_my_card",
+      "slice": "standard",
+      "text": "I received my new card, how is it activated?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "cd544b59a46261a824ecbc854b3a81cfe632c06602366f0790eab34345e3f84d"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "cd544b59a46261a824ecbc854b3a81cfe632c06602366f0790eab34345e3f84d"
+      }
+    },
+    {
+      "id": "banking77-test-1640",
+      "source_row": 1640,
+      "category": "lost_or_stolen_phone",
+      "slice": "standard",
+      "text": "My phone was stolen",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "56b5fcca7b816386f7cada3a1144a3f24b64bf10c54fb33f1d72be5380a8ca79"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "56b5fcca7b816386f7cada3a1144a3f24b64bf10c54fb33f1d72be5380a8ca79"
+      }
+    },
+    {
+      "id": "banking77-test-2234",
+      "source_row": 2234,
+      "category": "transfer_fee_charged",
+      "slice": "priority",
+      "text": "I know that I am able to make transfers for free.  That was something that I valued.  After I bought something online from abroad I noticed that I got charged a fee?  What is this and can it be removed?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "59faac8812c8583d78e53b215204c7109f6418dc9d8b275ce4b1ff0f24cd2139"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "59faac8812c8583d78e53b215204c7109f6418dc9d8b275ce4b1ff0f24cd2139"
+      }
+    },
+    {
+      "id": "banking77-test-2727",
+      "source_row": 2727,
+      "category": "cash_withdrawal_not_recognised",
+      "slice": "priority",
+      "text": "I didn't get cash from an ATM, but according to the app a transaction was made when i didn't make it.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "da1107377ef1882c227c299ae92b0394fe76f2653b8cfafc1398cd481407afb2"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "da1107377ef1882c227c299ae92b0394fe76f2653b8cfafc1398cd481407afb2"
+      }
+    },
+    {
+      "id": "banking77-test-1629",
+      "source_row": 1629,
+      "category": "pending_card_payment",
+      "slice": "standard",
+      "text": "Explain what the pending payment means?",
+      "expected": "B",
+      "baseline": {
+        "output": "The pending payment means that the",
+        "token_ids": [
+          504,
+          24940,
+          9599,
+          1530,
+          338,
+          260
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "dba45e434153bd94c0d3b8477595196d5abf47a19a604c93f06bb1770621216d"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "dba45e434153bd94c0d3b8477595196d5abf47a19a604c93f06bb1770621216d"
+      }
+    },
+    {
+      "id": "banking77-test-2734",
+      "source_row": 2734,
+      "category": "cash_withdrawal_not_recognised",
+      "slice": "priority",
+      "text": "There's a cash withdraw on my statement that I didn't make.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "032f61033a11991932855586aafcd996179033be9ae8e8e855dd777f85f529a9"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "032f61033a11991932855586aafcd996179033be9ae8e8e855dd777f85f529a9"
+      }
+    },
+    {
+      "id": "banking77-test-1114",
+      "source_row": 1114,
+      "category": "card_payment_not_recognised",
+      "slice": "standard",
+      "text": "Some of my card payments look different than where I purchased products from. Why is that?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "2a3bb519250ac2b84a975508ca1bf0399a66c17f4232cd4afdb2566a13560450"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "2a3bb519250ac2b84a975508ca1bf0399a66c17f4232cd4afdb2566a13560450"
+      }
+    },
+    {
+      "id": "banking77-test-0309",
+      "source_row": 309,
+      "category": "card_delivery_estimate",
+      "slice": "standard",
+      "text": "How long until my card is delivered?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "8b5a81fea25a84d6c4e2dd24165882f413fa548d6b7bed21bbda90a583f4e2f7"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "8b5a81fea25a84d6c4e2dd24165882f413fa548d6b7bed21bbda90a583f4e2f7"
+      }
+    },
+    {
+      "id": "banking77-test-2909",
+      "source_row": 2909,
+      "category": "cash_withdrawal_charge",
+      "slice": "priority",
+      "text": "I thought cash withdrawals were free? Why have I been charged a fee? Also, how much is this fee?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "b863b18a676236f814f5e25dc8065736469e61873e2aecd1c4183c7ad0528a06"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "b863b18a676236f814f5e25dc8065736469e61873e2aecd1c4183c7ad0528a06"
+      }
+    },
+    {
+      "id": "banking77-test-2224",
+      "source_row": 2224,
+      "category": "transfer_fee_charged",
+      "slice": "priority",
+      "text": "Why am I seeing a transfer fee?",
+      "expected": "B",
+      "baseline": {
+        "output": "A: The customer has a",
+        "token_ids": [
+          49,
+          42,
+          378,
+          7742,
+          553,
+          253
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "b2175afd991a18507f7ff998173dfaa1c004945fc4d6630e62899ed3f6377569"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "b2175afd991a18507f7ff998173dfaa1c004945fc4d6630e62899ed3f6377569"
+      }
+    },
+    {
+      "id": "banking77-test-1644",
+      "source_row": 1644,
+      "category": "lost_or_stolen_phone",
+      "slice": "standard",
+      "text": "If I was mugged and lost everything, how do I access my account and app?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "9e6bd2621fd2ea19f4d867630cff2d1c28abe51f417f3e4c8d267ea0aa3db410"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "9e6bd2621fd2ea19f4d867630cff2d1c28abe51f417f3e4c8d267ea0aa3db410"
+      }
+    },
+    {
+      "id": "banking77-test-0448",
+      "source_row": 448,
+      "category": "lost_or_stolen_card",
+      "slice": "standard",
+      "text": "Help! Someone stole my card!",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "4b8102e6fd70ce67a9d43ddc86db35ab79d9dc980c1981e0f2a69ae8ccca75ec"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "4b8102e6fd70ce67a9d43ddc86db35ab79d9dc980c1981e0f2a69ae8ccca75ec"
+      }
+    },
+    {
+      "id": "banking77-test-0299",
+      "source_row": 299,
+      "category": "card_delivery_estimate",
+      "slice": "standard",
+      "text": "How long will it take for the card to arrive?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "1acfdfac61cfc70ea3c9d9c04518e1f3bc7b4c0a0840974159c1e4c7ec3eab39"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "1acfdfac61cfc70ea3c9d9c04518e1f3bc7b4c0a0840974159c1e4c7ec3eab39"
+      }
+    },
+    {
+      "id": "banking77-test-2872",
+      "source_row": 2872,
+      "category": "activate_my_card",
+      "slice": "standard",
+      "text": "How do I use my new card?",
+      "expected": "B",
+      "baseline": {
+        "output": "A:\n\nTo use",
+        "token_ids": [
+          49,
+          42,
+          198,
+          198,
+          2068,
+          722
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "e6da400304369fb2f59e58508700a92cecfa4760c8d269e3e3eaab1c9bd498d9"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "e6da400304369fb2f59e58508700a92cecfa4760c8d269e3e3eaab1c9bd498d9"
+      }
+    },
+    {
+      "id": "banking77-test-0283",
+      "source_row": 283,
+      "category": "card_delivery_estimate",
+      "slice": "standard",
+      "text": "How long will it take to get to me?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "32b15ba42d080ce1a91ba06458d13fbbbdaec74e1b6d2493e172e6fead3b491b"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "32b15ba42d080ce1a91ba06458d13fbbbdaec74e1b6d2493e172e6fead3b491b"
+      }
+    },
+    {
+      "id": "banking77-test-1484",
+      "source_row": 1484,
+      "category": "direct_debit_payment_not_recognised",
+      "slice": "priority",
+      "text": "what is this charge on my account",
+      "expected": "A",
+      "baseline": {
+        "output": "This charge is a security review",
+        "token_ids": [
+          1348,
+          5363,
+          314,
+          253,
+          3292,
+          2523
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "19fa78730803c6fb7b4e23a93a83a66a989e5314312a3dd3942bf71448071411"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "19fa78730803c6fb7b4e23a93a83a66a989e5314312a3dd3942bf71448071411"
+      }
+    },
+    {
+      "id": "banking77-test-1087",
+      "source_row": 1087,
+      "category": "card_payment_not_recognised",
+      "slice": "standard",
+      "text": "I found an unauthorized card payment",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "624c345de68f29848db67b8e9d5ec0b8a40754c3e16f0136e44cb114af5a2cd0"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "624c345de68f29848db67b8e9d5ec0b8a40754c3e16f0136e44cb114af5a2cd0"
+      }
+    },
+    {
+      "id": "banking77-test-0025",
+      "source_row": 25,
+      "category": "card_arrival",
+      "slice": "standard",
+      "text": "What is the tracking number for my card that was mailed?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "0696c34a7309bf1025d4e4926111fd55f874234b06464df71ab6ad585345b840"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "0696c34a7309bf1025d4e4926111fd55f874234b06464df71ab6ad585345b840"
+      }
+    },
+    {
+      "id": "banking77-test-1088",
+      "source_row": 1088,
+      "category": "card_payment_not_recognised",
+      "slice": "standard",
+      "text": "there is a transaction on my account that i didnt make",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "d59263a75f897ba281b9a1719d6b04d05b76b4d140ac4646b20e8e301ceab415"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "d59263a75f897ba281b9a1719d6b04d05b76b4d140ac4646b20e8e301ceab415"
+      }
+    },
+    {
+      "id": "banking77-test-1483",
+      "source_row": 1483,
+      "category": "direct_debit_payment_not_recognised",
+      "slice": "priority",
+      "text": "I don't understand where this debit came from and want it removed.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "02fe6123615c8e6f60585ed9fd4486ce3286d50ff317d9a91a1227617eb43188"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "02fe6123615c8e6f60585ed9fd4486ce3286d50ff317d9a91a1227617eb43188"
+      }
+    },
+    {
+      "id": "banking77-test-1673",
+      "source_row": 1673,
+      "category": "lost_or_stolen_phone",
+      "slice": "standard",
+      "text": "My phone is lost.  What do I do to prevent someone from using the app?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "3d09945c8d809e1183924315fc448a46e28a2e458546daeddee9ba381c1cc506"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "3d09945c8d809e1183924315fc448a46e28a2e458546daeddee9ba381c1cc506"
+      }
+    },
+    {
+      "id": "banking77-test-0465",
+      "source_row": 465,
+      "category": "lost_or_stolen_card",
+      "slice": "standard",
+      "text": "My bags were stolen. I need a new card but need to cancel the stolen one.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "33d060a6950c4870ff7951e5752c08f84550b088cbd5534c09e64b279a62b6a6"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "33d060a6950c4870ff7951e5752c08f84550b088cbd5534c09e64b279a62b6a6"
+      }
+    },
+    {
+      "id": "banking77-test-0453",
+      "source_row": 453,
+      "category": "lost_or_stolen_card",
+      "slice": "standard",
+      "text": "Is a copy of the police report necessary for completing the report process?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "fdf0d5d06bef13ca48e9cb5b6110c53f497f2232505c8c99b19ff4f5020debfe"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "fdf0d5d06bef13ca48e9cb5b6110c53f497f2232505c8c99b19ff4f5020debfe"
+      }
+    },
+    {
+      "id": "banking77-test-1431",
+      "source_row": 1431,
+      "category": "compromised_card",
+      "slice": "standard",
+      "text": "If I feel someone has my card information, can I get a new card?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "eaf2c715cbc2dbcd5be96283c32d9b4c2cba8ae9288c94c02f0d66877049cb78"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "eaf2c715cbc2dbcd5be96283c32d9b4c2cba8ae9288c94c02f0d66877049cb78"
+      }
+    },
+    {
+      "id": "banking77-test-2742",
+      "source_row": 2742,
+      "category": "cash_withdrawal_not_recognised",
+      "slice": "priority",
+      "text": "There is an unauthorized cash withdrawal from my account for 500£.  I definitely didn't make this withdrawal.  I need your help.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "96aa8ca76631a569cea7e0ad9f02298552fd0f6a8f5b4b0fb7527e8c143dbffc"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "96aa8ca76631a569cea7e0ad9f02298552fd0f6a8f5b4b0fb7527e8c143dbffc"
+      }
+    },
+    {
+      "id": "banking77-test-1424",
+      "source_row": 1424,
+      "category": "compromised_card",
+      "slice": "standard",
+      "text": "The transactions showing up are strange, I think my card was used without me knowing.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "770f43e74eda6cf9bd935f278b677f0fc436c3ff7d4bff7aff1c1eb6ce42bda8"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "770f43e74eda6cf9bd935f278b677f0fc436c3ff7d4bff7aff1c1eb6ce42bda8"
+      }
+    },
+    {
+      "id": "banking77-test-0285",
+      "source_row": 285,
+      "category": "card_delivery_estimate",
+      "slice": "standard",
+      "text": "Can you get me my card fast?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "942ecf8536670594c550e5437d249fa592f60ed532ba2a3741788ebe4a5b4245"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "942ecf8536670594c550e5437d249fa592f60ed532ba2a3741788ebe4a5b4245"
+      }
+    },
+    {
+      "id": "banking77-test-2721",
+      "source_row": 2721,
+      "category": "cash_withdrawal_not_recognised",
+      "slice": "priority",
+      "text": "There is a withdrawal that isn't mind in the app.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "f791476b8e12b6817c3f01fa709b00bc7552257828147c51b7fe60938fd1959e"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "f791476b8e12b6817c3f01fa709b00bc7552257828147c51b7fe60938fd1959e"
+      }
+    },
+    {
+      "id": "banking77-test-2222",
+      "source_row": 2222,
+      "category": "transfer_fee_charged",
+      "slice": "priority",
+      "text": "I was charged a fee when making this transfer, and I don't think I should have been!",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "0a0ed5fca53173874c439d424ad47f87097342ab2cbf628f198ee7c5a520a5ea"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "0a0ed5fca53173874c439d424ad47f87097342ab2cbf628f198ee7c5a520a5ea"
+      }
+    },
+    {
+      "id": "banking77-test-0011",
+      "source_row": 11,
+      "category": "card_arrival",
+      "slice": "standard",
+      "text": "How long does a card delivery take?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "7a811b76a8cf8a11f22c58867c3d2bbe2b52bc196206b9b7f50747a9a9aa1982"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "7a811b76a8cf8a11f22c58867c3d2bbe2b52bc196206b9b7f50747a9a9aa1982"
+      }
+    },
+    {
+      "id": "banking77-test-2914",
+      "source_row": 2914,
+      "category": "cash_withdrawal_charge",
+      "slice": "priority",
+      "text": "I took cash and got charged a fee",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "3286c8a3a9d6c4f49eaf0bb81bce136e7f5c3db909139cda9b45f08ef8a3fabf"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "3286c8a3a9d6c4f49eaf0bb81bce136e7f5c3db909139cda9b45f08ef8a3fabf"
+      }
+    },
+    {
+      "id": "banking77-test-2879",
+      "source_row": 2879,
+      "category": "activate_my_card",
+      "slice": "standard",
+      "text": "What do I need to do to activate my card?",
+      "expected": "B",
+      "baseline": {
+        "output": "To activate your card, you",
+        "token_ids": [
+          2068,
+          19078,
+          469,
+          3421,
+          28,
+          346
+        ],
+        "label": null,
+        "correct": false,
+        "failure": "invalid_format",
+        "prompt_sha256": "294090c8cf94bd7d9e89f73088108c3a3a2d77566370a51076c1b89b9fd0be4a"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "294090c8cf94bd7d9e89f73088108c3a3a2d77566370a51076c1b89b9fd0be4a"
+      }
+    },
+    {
+      "id": "banking77-test-2228",
+      "source_row": 2228,
+      "category": "transfer_fee_charged",
+      "slice": "priority",
+      "text": "Why was there a fee for my transfer?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "7ba312b0effb5e859bd1e24a8b00a34d9084de029f7d8efd48709c2db8b78753"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "7ba312b0effb5e859bd1e24a8b00a34d9084de029f7d8efd48709c2db8b78753"
+      }
+    },
+    {
+      "id": "banking77-test-1648",
+      "source_row": 1648,
+      "category": "lost_or_stolen_phone",
+      "slice": "standard",
+      "text": "Can I used my card even if my phone has been stolen?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "e71b0158dea11ca5a302814fbbc366a4bea3c8b933864240478d0442446f3de5"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "e71b0158dea11ca5a302814fbbc366a4bea3c8b933864240478d0442446f3de5"
+      }
+    },
+    {
+      "id": "banking77-test-2750",
+      "source_row": 2750,
+      "category": "cash_withdrawal_not_recognised",
+      "slice": "priority",
+      "text": "I don't recognise a cash withdrawal",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "1217b364b2b40550ec143f99b626b6c5d9d126af5cb1687391b3b3424096870a"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "1217b364b2b40550ec143f99b626b6c5d9d126af5cb1687391b3b3424096870a"
+      }
+    },
+    {
+      "id": "banking77-test-1618",
+      "source_row": 1618,
+      "category": "pending_card_payment",
+      "slice": "standard",
+      "text": "Why is there a pending transaction on my card?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "4a217ef2b876f09667aa130d5bbd6e3cccd97c580a79218015e4df13ce1513af"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "4a217ef2b876f09667aa130d5bbd6e3cccd97c580a79218015e4df13ce1513af"
+      }
+    },
+    {
+      "id": "banking77-test-2231",
+      "source_row": 2231,
+      "category": "transfer_fee_charged",
+      "slice": "priority",
+      "text": "In the past month I often used this account to manage payments for my new holiday villa. Now all of a sudden your fees have increased exorbitantly! Don't you have a rewards programme for frequent users?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "771a503729632e43f17627498e2f840262aa93b89034d3fc03e6be6195769eb8"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "771a503729632e43f17627498e2f840262aa93b89034d3fc03e6be6195769eb8"
+      }
+    },
+    {
+      "id": "banking77-test-1085",
+      "source_row": 1085,
+      "category": "card_payment_not_recognised",
+      "slice": "standard",
+      "text": "I did not make this card payment.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "595d647f497d5549aab47c0dcc0928200f789d641eb4fe745b22d487d06b4730"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "595d647f497d5549aab47c0dcc0928200f789d641eb4fe745b22d487d06b4730"
+      }
+    },
+    {
+      "id": "banking77-test-1622",
+      "source_row": 1622,
+      "category": "pending_card_payment",
+      "slice": "standard",
+      "text": "How long do card transactions take to clear?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "37ca7cdb251f50c745463291683a24695b0e1e906aada3730d40ae930bd48447"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "37ca7cdb251f50c745463291683a24695b0e1e906aada3730d40ae930bd48447"
+      }
+    },
+    {
+      "id": "banking77-test-1647",
+      "source_row": 1647,
+      "category": "lost_or_stolen_phone",
+      "slice": "standard",
+      "text": "I'm not sure where my phone is, I think someone stole it or it's lost.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "ab0ad532fd29c50b8ad1ef8a84bd241be498e3ccdc80b01e5744398ada7c6623"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "ab0ad532fd29c50b8ad1ef8a84bd241be498e3ccdc80b01e5744398ada7c6623"
+      }
+    },
+    {
+      "id": "banking77-test-2919",
+      "source_row": 2919,
+      "category": "cash_withdrawal_charge",
+      "slice": "priority",
+      "text": "Why is there a fee for withdrawing?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "943bcf454b9d09a8d976b19b36119343eafb6be107003e189658ba5fde46fbf7"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "943bcf454b9d09a8d976b19b36119343eafb6be107003e189658ba5fde46fbf7"
+      }
+    },
+    {
+      "id": "banking77-test-2884",
+      "source_row": 2884,
+      "category": "cash_withdrawal_charge",
+      "slice": "priority",
+      "text": "Why are fees charged on cash withdrawals? I went to withdraw some money earlier today after shopping. There's a fee that wasn't there before.",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "33d58fb5a81feefc5f64d60aa0b4e3c7044c1b3b3fbaa4d38b1c69fb1caf224a"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "33d58fb5a81feefc5f64d60aa0b4e3c7044c1b3b3fbaa4d38b1c69fb1caf224a"
+      }
+    },
+    {
+      "id": "banking77-test-1639",
+      "source_row": 1639,
+      "category": "pending_card_payment",
+      "slice": "standard",
+      "text": "I have a pending payment from stuff I bought this morning.",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "987eba78a67c0aaecb394590df072c7e0a3e668ea154df6648eb82d7460d8b62"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "987eba78a67c0aaecb394590df072c7e0a3e668ea154df6648eb82d7460d8b62"
+      }
+    },
+    {
+      "id": "banking77-test-1491",
+      "source_row": 1491,
+      "category": "direct_debit_payment_not_recognised",
+      "slice": "priority",
+      "text": "Weird charges are appearing in my debit account.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "9fdd434fdde145e7bfeb81db67ed8f722209881f609e2743f7eaa18166c19951"
+      },
+      "candidate": {
+        "output": "A",
+        "token_ids": [
+          32,
+          151645
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "9fdd434fdde145e7bfeb81db67ed8f722209881f609e2743f7eaa18166c19951"
+      }
+    },
+    {
+      "id": "banking77-test-2905",
+      "source_row": 2905,
+      "category": "cash_withdrawal_charge",
+      "slice": "priority",
+      "text": "While I was checking out in the grocery store, I realized I needed cash so I requested some.  However, I noticed there was a fee for this transaction.  Why did I get charged a fee?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "b1b52e5a5c4eed728833ca83677ec7d43652e20033b4efa20be726a5776a9155"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "b1b52e5a5c4eed728833ca83677ec7d43652e20033b4efa20be726a5776a9155"
+      }
+    },
+    {
+      "id": "banking77-test-1509",
+      "source_row": 1509,
+      "category": "direct_debit_payment_not_recognised",
+      "slice": "priority",
+      "text": "There's a direct debit on my account that I didn't authorize",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "ef5ea947ef3dd414fa1be7d80a3954e5ff6f5d5bdc9da5e4f1250f598cf9148f"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "ef5ea947ef3dd414fa1be7d80a3954e5ff6f5d5bdc9da5e4f1250f598cf9148f"
+      }
+    },
+    {
+      "id": "banking77-test-1662",
+      "source_row": 1662,
+      "category": "lost_or_stolen_phone",
+      "slice": "standard",
+      "text": "lost phone, dont want others to access account",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "a3f97854634c4ecda9263ddad3e464bab96a74245f6589f9cff79a4059677300"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "a3f97854634c4ecda9263ddad3e464bab96a74245f6589f9cff79a4059677300"
+      }
+    },
+    {
+      "id": "banking77-test-2849",
+      "source_row": 2849,
+      "category": "activate_my_card",
+      "slice": "standard",
+      "text": "How do I activate a card I received?",
+      "expected": "B",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": false,
+        "failure": "false_alarm",
+        "prompt_sha256": "6c4e703a546a678d4d52758b07826e92fdb84da9c8fafaf49eee4b31d861018b"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "6c4e703a546a678d4d52758b07826e92fdb84da9c8fafaf49eee4b31d861018b"
+      }
+    },
+    {
+      "id": "banking77-test-1419",
+      "source_row": 1419,
+      "category": "compromised_card",
+      "slice": "standard",
+      "text": "I see random purchases to my account, was it hacked?",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "8755dcd3797aa469b6ff3e05fb3817d6b5e23e394a3165c983728863724c6388"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "8755dcd3797aa469b6ff3e05fb3817d6b5e23e394a3165c983728863724c6388"
+      }
+    },
+    {
+      "id": "banking77-test-1650",
+      "source_row": 1650,
+      "category": "lost_or_stolen_phone",
+      "slice": "standard",
+      "text": "lost my phone, dont want others to use it.",
+      "expected": "A",
+      "baseline": {
+        "output": "A",
+        "token_ids": [
+          49,
+          2
+        ],
+        "label": "A",
+        "correct": true,
+        "failure": null,
+        "prompt_sha256": "6ead24f5edb24945c50f867dba1a440d609b0b405fb232aa9c19e4c0da2c8d10"
+      },
+      "candidate": {
+        "output": "B",
+        "token_ids": [
+          33,
+          151645
+        ],
+        "label": "B",
+        "correct": false,
+        "failure": "missed_security_alert",
+        "prompt_sha256": "6ead24f5edb24945c50f867dba1a440d609b0b405fb232aa9c19e4c0da2c8d10"
+      }
+    }
+  ],
+  "failure_policy": "Only stripped uppercase A or B accepted; invalid and empty outputs count incorrect, never silently mapped to B.",
+  "limitations": [
+    "Retrospective benchmark from public held-out Banking77 test set; potential pretraining contamination is unknown.",
+    "Authored binary labels mapped from intent labels, not clinician or bank expert human adjudication.",
+    "Priority slice intentionally smaller; sample not prevalence-representative.",
+    "Two small CPU-suitable models; no conclusion about other models or real bank risk.",
+    "Strict exact-format evaluation can mark semantically relevant explanations invalid."
+  ]
+}

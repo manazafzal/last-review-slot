@@ -1,0 +1,620 @@
+{
+  "scope": "synthetic only; no live models, no customer evidence or native integration",
+  "case_count": 432,
+  "metrics": {
+    "no_hint": {
+      "cases": 432,
+      "all_three": 100,
+      "staged": 780,
+      "holds": 516,
+      "empty": 36,
+      "avoidable_holds": 0,
+      "synthetic_worst_review_slots": 1141,
+      "scenarios": 1296,
+      "invalid": 0,
+      "violations": 0
+    },
+    "automatic": {
+      "cases": 432,
+      "all_three": 125,
+      "staged": 809,
+      "holds": 487,
+      "empty": 36,
+      "avoidable_holds": 0,
+      "synthetic_worst_review_slots": 1140,
+      "scenarios": 1296,
+      "invalid": 0,
+      "violations": 0
+    },
+    "manual": {
+      "cases": 432,
+      "all_three": 100,
+      "staged": 780,
+      "holds": 516,
+      "empty": 36,
+      "avoidable_holds": 0,
+      "synthetic_worst_review_slots": 1141,
+      "scenarios": 1296,
+      "invalid": 0,
+      "violations": 0
+    }
+  },
+  "groups": {
+    "no_hint": {
+      "separate": {
+        "cases": 108,
+        "all_three": 55,
+        "staged": 234,
+        "holds": 90,
+        "empty": 9,
+        "avoidable_holds": 0,
+        "synthetic_worst_review_slots": 243,
+        "scenarios": 432,
+        "invalid": 0,
+        "violations": 0
+      },
+      "paired": {
+        "cases": 108,
+        "all_three": 28,
+        "staged": 204,
+        "holds": 120,
+        "empty": 9,
+        "avoidable_holds": 0,
+        "synthetic_worst_review_slots": 296,
+        "scenarios": 324,
+        "invalid": 0,
+        "violations": 0
+      },
+      "overlap": {
+        "cases": 108,
+        "all_three": 17,
+        "staged": 189,
+        "holds": 135,
+        "empty": 9,
+        "avoidable_holds": 0,
+        "synthetic_worst_review_slots": 296,
+        "scenarios": 324,
+        "invalid": 0,
+        "violations": 0
+      },
+      "all": {
+        "cases": 108,
+        "all_three": 0,
+        "staged": 153,
+        "holds": 171,
+        "empty": 9,
+        "avoidable_holds": 0,
+        "synthetic_worst_review_slots": 306,
+        "scenarios": 216,
+        "invalid": 0,
+        "violations": 0
+      }
+    },
+    "automatic": {
+      "separate": {
+        "cases": 108,
+        "all_three": 62,
+        "staged": 242,
+        "holds": 82,
+        "empty": 9,
+        "avoidable_holds": 0,
+        "synthetic_worst_review_slots": 243,
+        "scenarios": 432,
+        "invalid": 0,
+        "violations": 0
+      },
+      "paired": {
+        "cases": 108,
+        "all_three": 36,
+        "staged": 213,
+        "holds": 111,
+        "empty": 9,
+        "avoidable_holds": 0,
+        "synthetic_worst_review_slots": 295,
+        "scenarios": 324,
+        "invalid": 0,
+        "violations": 0
+      },
+      "overlap": {
+        "cases": 108,
+        "all_three": 27,
+        "staged": 201,
+        "holds": 123,
+        "empty": 9,
+        "avoidable_holds": 0,
+        "synthetic_worst_review_slots": 296,
+        "scenarios": 324,
+        "invalid": 0,
+        "violations": 0
+      },
+      "all": {
+        "cases": 108,
+        "all_three": 0,
+        "staged": 153,
+        "holds": 171,
+        "empty": 9,
+        "avoidable_holds": 0,
+        "synthetic_worst_review_slots": 306,
+        "scenarios": 216,
+        "invalid": 0,
+        "violations": 0
+      }
+    },
+    "manual": {
+      "separate": {
+        "cases": 108,
+        "all_three": 55,
+        "staged": 234,
+        "holds": 90,
+        "empty": 9,
+        "avoidable_holds": 0,
+        "synthetic_worst_review_slots": 243,
+        "scenarios": 432,
+        "invalid": 0,
+        "violations": 0
+      },
+      "paired": {
+        "cases": 108,
+        "all_three": 28,
+        "staged": 204,
+        "holds": 120,
+        "empty": 9,
+        "avoidable_holds": 0,
+        "synthetic_worst_review_slots": 296,
+        "scenarios": 324,
+        "invalid": 0,
+        "violations": 0
+      },
+      "overlap": {
+        "cases": 108,
+        "all_three": 17,
+        "staged": 189,
+        "holds": 135,
+        "empty": 9,
+        "avoidable_holds": 0,
+        "synthetic_worst_review_slots": 296,
+        "scenarios": 324,
+        "invalid": 0,
+        "violations": 0
+      },
+      "all": {
+        "cases": 108,
+        "all_three": 0,
+        "staged": 153,
+        "holds": 171,
+        "empty": 9,
+        "avoidable_holds": 0,
+        "synthetic_worst_review_slots": 306,
+        "scenarios": 216,
+        "invalid": 0,
+        "violations": 0
+      }
+    }
+  },
+  "negative_controls": 12,
+  "independent_optimum_comparisons": 1296,
+  "conflict": {
+    "verdict": "INCOMPATIBLE",
+    "cores": [
+      {
+        "indices": [
+          1,
+          2,
+          3
+        ],
+        "worlds": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ]
+        ],
+        "proper_subsets": [
+          {
+            "omitted_index": 1,
+            "schedule": {
+              "shared": [
+                [
+                  1,
+                  "prepare",
+                  "B"
+                ],
+                [
+                  2,
+                  "prepare",
+                  "C"
+                ]
+              ],
+              "branches": [
+                [
+                  [
+                    "B"
+                  ],
+                  [
+                    [
+                      3,
+                      "check",
+                      "B"
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    "C"
+                  ],
+                  [
+                    [
+                      3,
+                      "check",
+                      "C"
+                    ]
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "omitted_index": 2,
+            "schedule": {
+              "shared": [
+                [
+                  1,
+                  "prepare",
+                  "A"
+                ],
+                [
+                  2,
+                  "prepare",
+                  "C"
+                ]
+              ],
+              "branches": [
+                [
+                  [
+                    "A"
+                  ],
+                  [
+                    [
+                      3,
+                      "check",
+                      "A"
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    "C"
+                  ],
+                  [
+                    [
+                      3,
+                      "check",
+                      "C"
+                    ]
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "omitted_index": 3,
+            "schedule": {
+              "shared": [
+                [
+                  1,
+                  "prepare",
+                  "A"
+                ],
+                [
+                  2,
+                  "prepare",
+                  "B"
+                ]
+              ],
+              "branches": [
+                [
+                  [
+                    "A"
+                  ],
+                  [
+                    [
+                      3,
+                      "check",
+                      "A"
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    "B"
+                  ],
+                  [
+                    [
+                      3,
+                      "check",
+                      "B"
+                    ]
+                  ]
+                ]
+              ]
+            }
+          }
+        ],
+        "deadline": {
+          "A": 3,
+          "B": 3,
+          "C": 3
+        },
+        "notice": 3
+      }
+    ],
+    "hypothetical_fixes": [
+      {
+        "proposed": "earlier_notice",
+        "schedule": {
+          "shared": [],
+          "branches": [
+            [
+              [],
+              []
+            ],
+            [
+              [
+                "A"
+              ],
+              [
+                [
+                  2,
+                  "prepare",
+                  "A"
+                ],
+                [
+                  3,
+                  "check",
+                  "A"
+                ]
+              ]
+            ],
+            [
+              [
+                "B"
+              ],
+              [
+                [
+                  2,
+                  "prepare",
+                  "B"
+                ],
+                [
+                  3,
+                  "check",
+                  "B"
+                ]
+              ]
+            ],
+            [
+              [
+                "C"
+              ],
+              [
+                [
+                  2,
+                  "prepare",
+                  "C"
+                ],
+                [
+                  3,
+                  "check",
+                  "C"
+                ]
+              ]
+            ]
+          ]
+        },
+        "requires_confirmation": true
+      },
+      {
+        "proposed": "extend_A",
+        "schedule": {
+          "shared": [
+            [
+              1,
+              "prepare",
+              "B"
+            ],
+            [
+              2,
+              "prepare",
+              "C"
+            ]
+          ],
+          "branches": [
+            [
+              [],
+              []
+            ],
+            [
+              [
+                "A"
+              ],
+              [
+                [
+                  3,
+                  "prepare",
+                  "A"
+                ],
+                [
+                  4,
+                  "check",
+                  "A"
+                ]
+              ]
+            ],
+            [
+              [
+                "B"
+              ],
+              [
+                [
+                  3,
+                  "check",
+                  "B"
+                ]
+              ]
+            ],
+            [
+              [
+                "C"
+              ],
+              [
+                [
+                  3,
+                  "check",
+                  "C"
+                ]
+              ]
+            ]
+          ]
+        },
+        "requires_confirmation": true
+      },
+      {
+        "proposed": "extend_B",
+        "schedule": {
+          "shared": [
+            [
+              1,
+              "prepare",
+              "A"
+            ],
+            [
+              2,
+              "prepare",
+              "C"
+            ]
+          ],
+          "branches": [
+            [
+              [],
+              []
+            ],
+            [
+              [
+                "A"
+              ],
+              [
+                [
+                  3,
+                  "check",
+                  "A"
+                ]
+              ]
+            ],
+            [
+              [
+                "B"
+              ],
+              [
+                [
+                  3,
+                  "prepare",
+                  "B"
+                ],
+                [
+                  4,
+                  "check",
+                  "B"
+                ]
+              ]
+            ],
+            [
+              [
+                "C"
+              ],
+              [
+                [
+                  3,
+                  "check",
+                  "C"
+                ]
+              ]
+            ]
+          ]
+        },
+        "requires_confirmation": true
+      },
+      {
+        "proposed": "extend_C",
+        "schedule": {
+          "shared": [
+            [
+              1,
+              "prepare",
+              "A"
+            ],
+            [
+              2,
+              "prepare",
+              "B"
+            ]
+          ],
+          "branches": [
+            [
+              [],
+              []
+            ],
+            [
+              [
+                "A"
+              ],
+              [
+                [
+                  3,
+                  "check",
+                  "A"
+                ]
+              ]
+            ],
+            [
+              [
+                "B"
+              ],
+              [
+                [
+                  3,
+                  "check",
+                  "B"
+                ]
+              ]
+            ],
+            [
+              [
+                "C"
+              ],
+              [
+                [
+                  3,
+                  "prepare",
+                  "C"
+                ],
+                [
+                  4,
+                  "check",
+                  "C"
+                ]
+              ]
+            ]
+          ]
+        },
+        "requires_confirmation": true
+      }
+    ]
+  },
+  "service_floor": null,
+  "release": "INSUFFICIENT_EVIDENCE (operator floor and field inputs not supplied)",
+  "paired_replay_digest": "a20d8ab30456946ad7fe42c28db6911231d0196129869caa527b5029abf6f7f4"
+}

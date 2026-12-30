@@ -1,0 +1,284 @@
+[
+  {
+    "due": {
+      "A": 2,
+      "B": 2
+    },
+    "corrections": [
+      "A",
+      "B"
+    ],
+    "reveal": 1,
+    "policies": {
+      "individual": [
+        "AB",
+        true
+      ],
+      "two_item_cap": [
+        "AB",
+        true
+      ],
+      "union": [
+        "A",
+        true
+      ],
+      "foresight": [
+        "AB",
+        true
+      ],
+      "shared_prefix": [
+        "AB",
+        true
+      ]
+    },
+    "accepted": "AB",
+    "plan": {
+      "before": [],
+      "after": {
+        "": [],
+        "A": [
+          "prepare A",
+          "check A"
+        ],
+        "B": [
+          "prepare B",
+          "check B"
+        ]
+      }
+    },
+    "both": {
+      "before": [],
+      "after": {
+        "": [],
+        "A": [
+          "prepare A",
+          "check A"
+        ],
+        "B": [
+          "prepare B",
+          "check B"
+        ]
+      }
+    }
+  },
+  {
+    "due": {
+      "A": 2,
+      "B": 2
+    },
+    "corrections": [
+      "A",
+      "B"
+    ],
+    "reveal": 2,
+    "policies": {
+      "individual": [
+        "AB",
+        false
+      ],
+      "two_item_cap": [
+        "AB",
+        false
+      ],
+      "union": [
+        "A",
+        true
+      ],
+      "foresight": [
+        "AB",
+        false
+      ],
+      "shared_prefix": [
+        "A",
+        true
+      ]
+    },
+    "accepted": "A",
+    "plan": {
+      "before": [
+        "prepare A"
+      ],
+      "after": {
+        "": [],
+        "A": [
+          "check A"
+        ]
+      }
+    },
+    "both": null
+  },
+  {
+    "due": {
+      "A": 2,
+      "B": 2
+    },
+    "corrections": [
+      "AB"
+    ],
+    "reveal": 1,
+    "policies": {
+      "individual": [
+        "AB",
+        false
+      ],
+      "two_item_cap": [
+        "AB",
+        false
+      ],
+      "union": [
+        "A",
+        true
+      ],
+      "foresight": [
+        "A",
+        true
+      ],
+      "shared_prefix": [
+        "A",
+        true
+      ]
+    },
+    "accepted": "A",
+    "plan": {
+      "before": [],
+      "after": {
+        "": [],
+        "A": [
+          "prepare A",
+          "check A"
+        ]
+      }
+    },
+    "both": null
+  },
+  {
+    "due": {
+      "A": 3,
+      "B": 3
+    },
+    "corrections": [
+      "A",
+      "B"
+    ],
+    "reveal": 2,
+    "policies": {
+      "individual": [
+        "AB",
+        true
+      ],
+      "two_item_cap": [
+        "AB",
+        true
+      ],
+      "union": [
+        "A",
+        true
+      ],
+      "foresight": [
+        "AB",
+        true
+      ],
+      "shared_prefix": [
+        "AB",
+        true
+      ]
+    },
+    "accepted": "AB",
+    "plan": {
+      "before": [
+        "idle"
+      ],
+      "after": {
+        "": [],
+        "A": [
+          "prepare A",
+          "check A"
+        ],
+        "B": [
+          "prepare B",
+          "check B"
+        ]
+      }
+    },
+    "both": {
+      "before": [
+        "idle"
+      ],
+      "after": {
+        "": [],
+        "A": [
+          "prepare A",
+          "check A"
+        ],
+        "B": [
+          "prepare B",
+          "check B"
+        ]
+      }
+    }
+  },
+  {
+    "due": {
+      "A": 2,
+      "B": 3
+    },
+    "corrections": [
+      "A",
+      "B"
+    ],
+    "reveal": 2,
+    "policies": {
+      "individual": [
+        "AB",
+        true
+      ],
+      "two_item_cap": [
+        "AB",
+        true
+      ],
+      "union": [
+        "A",
+        true
+      ],
+      "foresight": [
+        "AB",
+        true
+      ],
+      "shared_prefix": [
+        "AB",
+        true
+      ]
+    },
+    "accepted": "AB",
+    "plan": {
+      "before": [
+        "prepare A"
+      ],
+      "after": {
+        "": [],
+        "A": [
+          "check A"
+        ],
+        "B": [
+          "prepare B",
+          "check B"
+        ]
+      }
+    },
+    "both": {
+      "before": [
+        "prepare A"
+      ],
+      "after": {
+        "": [],
+        "A": [
+          "check A"
+        ],
+        "B": [
+          "prepare B",
+          "check B"
+        ]
+      }
+    }
+  }
+]

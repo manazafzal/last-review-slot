@@ -1,0 +1,6 @@
+f7a5d64aed6bf2db5886e9a8af08a65eea46b91f evidence/fresh-release-gate-repeat/repeat-results.json
+dad33a9760a111e0a0d46b6e8c1f0bd461b24d2b evidence/phase4/model-benchmark/results.json
+b57ecd10bf7c92c032f1063d8ac4c1cb98f02f47 studies/engines.mjs
+c5c779c2d5d94372df0991ae1f0be376b71ab47e studies/observations.mjs
+efacf84488eec32bf6a1763162a6ca4353879383 tests/experiments.test.mjs
+462574f14bd8e51b9267d0d130675b2a0842240e tests/portfolio-evidence.test.mjs

@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Can we still fix it? · Manaz Afzal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ec;color:#112f32;font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:30px 5vw}small,h2,button{font:600 12px/1.5 monospace;letter-spacing:1px}h1{font:normal clamp(42px,7vw,72px)/1 Georgia;margin:28px 0 14px;letter-spacing:-.04em}p{max-width:71ch}h2{margin:26px 0 12px;text-transform:uppercase}section{background:#0b3a3b;color:#fff;padding:22px 25px;margin-top:20px}h3{font:normal 30px Georgia;margin:5px 0}select,button{padding:10px;background:#fff;color:inherit;border:1px solid #97aba6;border-radius:4px}button{cursor:pointer;letter-spacing:0;font:inherit;font-size:14px}button:hover,button:focus{background:#cef1da}label{font-size:14px;font-weight:600}select{display:block;margin-top:6px;font:inherit;max-width:100%}.row{display:flex;gap:10px;flex-wrap:wrap}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;border-bottom:1px solid #abc0b8;padding:10px 5px}th{font-weight:600}strong{color:#ad4020}section b{color:#b6edcf}.note{font-size:14px;color:#405c5c}#plan{overflow-wrap:anywhere}#plan div{border-top:1px solid #588582;padding:8px 0}footer{border-top:1px solid #abc0b8;margin-top:36px;padding-top:14px;font:12px monospace}
+</style>
+<main><small>MANAZ AFZAL &nbsp; / &nbsp; AI ASSURANCE LAB &nbsp; / &nbsp; 01</small>
+<h1>Can we still fix it?</h1>
+<p>Three agents want to stage invoice drafts A, B and C. One reviewer has four time slots. Each affected draft needs one slot to prepare its file and a later slot to check it. Preparation is harmless. Checking must wait for the supplier’s correction notice.</p>
+<div class="row"><button onclick="preset('separate',1,2,2,2)">Early notice</button><button onclick="preset('separate',2,2,2,2)">Late notice</button><button onclick="preset('paired',1,2,2,2)">Shared source</button><button onclick="preset('overlap',2,2,3,4)">Staggered deadlines</button></div>
+<h2>Change the evidence and the deadlines</h2><div class="row">
+<label>Possible affected sets<select id="family"><option value="separate">A or B or C</option><option value="paired">A+B or C</option><option value="overlap">A+B or B+C</option><option value="all">A+B+C together</option></select></label>
+<label>Notice at start of<select id="r"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+<label>A due by<select id="a"><option>2</option><option>3</option><option>4</option></select></label><label>B due by<select id="b"><option>2</option><option>3</option><option>4</option></select></label><label>C due by<select id="c"><option>2</option><option>3</option><option>4</option></select></label></div>
+<p class="note">Each setup also permits no correction. The notice identifies the affected set exactly. Deadlines include the final slot. A held draft never enters this batch.</p>
+<section aria-live="polite"><small>AGENT GATEWAY &nbsp; / &nbsp; PROPOSED BATCH</small><h3 id="choice"></h3><p id="why"></p><div id="plan"></div></section>
+<h2>Would a simpler rule do as well?</h2>
+<table><thead><tr><th>Rule</th><th>Drafts staged</th><th>Plan exists?</th></tr></thead><tbody id="results"></tbody></table>
+<p class="note">Each rule picks its largest permitted batch, breaking ties alphabetically. The final column uses an independent exhaustive check. A feasible empty batch still achieves no work. Perfect foresight can make an impossible plan look feasible by choosing a different preparation before the notice arrives.</p>
+<footer>432 precomputed cases · Synthetic data · No model calls or transactions · Research only</footer></main>
+<script>
+const data=/*DATA*/;
+const get=id=>document.getElementById(id),ids=['family','r','a','b','c'];
+const labels={individual:'Check each alone',two_item_cap:'Cap at two + check each',union:'Assume all need repair',foresight:'Assume perfect foresight',shared_prefix:'One plan until notice'};
+function preset(...v){ids.forEach((id,i)=>get(id).value=v[i]);draw()}
+function draw(){
+ const [res,plan]=data[ids.map(i=>get(i).value).join('')],s=res.shared_prefix[0],hold=[...'ABC'].filter(j=>!s.includes(j)).join(', ');
+ get('choice').textContent='Stage '+(s.split('').join(', ')||'none')+' · Hold '+(hold||'none');
+ get('why').textContent=!s?'No single draft fits these assumptions. Seek earlier evidence or more time.':!res.foresight[1]?'Knowing the future would allow a bigger batch. The reviewer has to choose what to prepare before learning which file needs it.':s.length>res.union[0].length?'The reviewer can reuse the same time slots across mutually exclusive outcomes.':'A single desk must cover the complete set of affected drafts in each allowed outcome.';
+ const show=v=>v.length?v.join(' → '):'no work';
+ get('plan').innerHTML='<div><b>Before notice</b> · '+show(plan.before)+'</div>'+Object.entries(plan.after).map(([w,v])=>'<div><b>Then, if '+(w.split('').join(' + ')||'none')+' affected in batch</b> · '+show(v)+'</div>').join('');
+ get('results').innerHTML=Object.entries(labels).map(([k,v])=>'<tr><td>'+v+'</td><td>'+(res[k][0]||'None')+'</td><td>'+(res[k][1]?'Yes':'<strong>No</strong>')+'</td></tr>').join('')
+}
+ids.forEach(id=>get(id).onchange=draw);draw()
+</script></html>

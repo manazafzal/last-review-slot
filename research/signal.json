@@ -1,0 +1,31 @@
+{
+  "before": [
+    "prepare B"
+  ],
+  "branches": {
+    "no": {
+      "prepare": [
+        "prepare C"
+      ],
+      "after": {
+        "": [],
+        "B": [
+          "check B"
+        ],
+        "C": [
+          "check C"
+        ]
+      }
+    },
+    "yes": {
+      "prepare": [
+        "prepare A"
+      ],
+      "after": {
+        "A": [
+          "check A"
+        ]
+      }
+    }
+  }
+}

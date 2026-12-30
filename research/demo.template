@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The last review slot • Manaz Afzal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091114;color:#edf5f4;font:17px/1.55 system-ui,sans-serif}main,header,footer{width:min(1120px,90%);margin:auto}header,footer,.line{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}header,footer{padding:20px 0;border-bottom:1px solid #354446}header a{font-size:15px}a{color:#bbf5e2;text-underline-offset:5px}b{font-weight:600}nav{display:flex;gap:22px}section{padding:42px 0;border-bottom:1px solid #354446}small,summary{font:13px/1.6 ui-monospace,monospace;color:#a8ddcd;letter-spacing:.06em}h1,h2,h3,p{margin:0 0 18px}h1,h2{letter-spacing:-.045em;line-height:1.04;font-weight:500;text-wrap:balance}h1{font-size:clamp(38px,5.5vw,76px);margin-top:18px}h2{font-size:clamp(29px,4vw,48px)}h3{font-size:18px;color:#c2e5dd}p{max-width:63ch;color:#c1cecf}em{font-family:Georgia,serif;color:#b3eedb}label{display:block;margin:22px 0 8px;font-size:15px}select,button{font:inherit;border:1px solid #486361;border-radius:6px;background:#132328;color:#f1fbf9;padding:12px;max-width:100%;cursor:pointer}select{width:100%;font-size:16px}button{margin:12px 6px 0 0;color:#0b2b23;background:#baefde;font-size:15px}button:hover{background:white}:focus-visible{outline:3px solid #ecbe7e;outline-offset:5px}.layout{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%}.result{padding:26px 0 26px 28px;border-left:1px solid #486361;min-width:0}#verdict{font-size:30px;color:#ccf6e9;letter-spacing:-1px;margin:8px 0}.slot{display:grid;grid-template-columns:70px 1fr;border-top:1px solid #354446;padding:12px 0;gap:10px}.slot b{font:14px/1.8 monospace;color:#ecbe7e}summary{cursor:pointer;padding:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#c7d8d7}#systems a{display:block;border-top:1px solid #354446;padding:13px 0;text-decoration:none}#systems a:hover{text-decoration:underline}#systems span{display:inline-block;min-width:195px;color:#f8faf9}footer{color:#bac6c7;font-size:14px;border:none;padding-bottom:72px}
+@media(max-width:780px){.layout{grid-template-columns:100%;gap:20px}.result{border:0;border-top:1px solid #486361;padding:20px 0 0}section{padding:27px 0}header{gap:8px}nav{gap:16px}#systems span{display:block}body{font-size:16px}}
+</style>
+<header><b>MA　Manaz Afzal</b><nav><a href="#case">Experiment</a><a href="#systems">Systems</a><a href="#method">Method</a></nav></header>
+<main><section id="case" class="layout"><div><small>AI ASSURANCE　 /　 SYNTHETIC CASE</small><h1>Can one reviewer <em>cover three drafts?</em></h1>
+<p>A supplier confirms which invoice needs correcting at the start of slot 3. Each correction takes two steps, prepare the file and check it. One reviewer can do one step per slot. All checks are due by the end of slot 3.</p>
+<label for="mode">Change one assumption</label>
+<select id="mode"><option value="none">No early answer</option><option value="early">Automatic answer before slot 2</option><option value="manual">Answer costs one review slot</option><option value="late">Answer arrives in slot 3</option><option value="joint">A and B may both need correction</option><option value="missing">Source record missing</option><option value="restricted">No authority to stage B</option></select>
+<button type="button" id="next">Try an early answer</button>
+</div><div class="result" aria-live="polite"><small>SIMULATED DECISION</small><h2 id="verdict"></h2><p id="reason"></p><div id="steps"></div><details><summary>Inspect input and decision record</summary><pre id="data"></pre></details></div></section>
+<section id="systems"><small>REFERENCE DESIGN　 /　 FIVE INDEPENDENT PROJECTS</small><h2>Where each decision belongs</h2><p>This offline example uses simplified rules. The links open the existing projects’ source online. The five applications are not connected to this demo.</p>
+<a href="https://github.com/manazafzal/enterprise-ai-systems-lab/tree/main/products-stage/datachronos"><span>DataChronos</span> Which drafts might change together? ↗</a>
+<a href="https://github.com/manazafzal/frontier-enterprise-ai/blob/main/docs/decision-register.md"><span>Decision Register</span> Which approvals still apply? ↗</a>
+<a href="https://github.com/manazafzal/frontier-enterprise-ai/blob/main/docs/agent-gateway.md"><span>Agent Gateway</span> Which actions are permitted? ↗</a>
+<a href="https://github.com/manazafzal/enterprise-ai-systems-lab/tree/main/products-stage/incident-atlas"><span>Incident Atlas</span> What makes a plan fail? ↗</a>
+<a href="https://github.com/manazafzal/frontier-enterprise-ai/blob/main/docs/release-gate-review.md"><span>Release Gate</span> Should the workflow ship? ↗</a></section>
+<section id="method"><small>REPRODUCE　 /　 PYTHON STANDARD LIBRARY</small><h2>What the experiment covers</h2><p>The question is “Will A need a correction?” An early answer is reliable by assumption. Only the final notice authorises a check. If an answer cannot be guaranteed, use the no-answer plan. Preparation is harmless. The simulator never pays an invoice.</p>
+<p>Each view shows one of seven precomputed records. In the accompanying kit, run <code>python3 run.py</code> to reproduce them and the two separate 432-case studies. Ties use alphabetical order for demonstration only.</p><a href="#case">Return to the case ↑</a></section></main>
+<footer>Independent research prototype · No live actions <a href="https://github.com/manazafzal">GitHub ↗</a></footer>
+<script>
+const records=/*RECEIPTS*/;
+const $=id=>document.getElementById(id),m=$('mode');
+const txt={
+none:'Any pair fits. Preparing all three before the final notice would require three slots, and there are only two.',
+early:'Will A need a correction? A guaranteed answer before slot 2 lets one plan cover all three drafts. At most one will need checking.',
+manual:'Asking uses the first slot. That leaves only one preparation slot. The better plan skips the question and holds C.',
+late:'An answer at slot 3 cannot change the first two preparations. The new information arrives too late.',
+joint:'Two checks may be needed at once. Only one fits in slot 3. Holding B removes the conflict for A and C.',
+missing:'A missing record leaves the scope unknown. Route the batch for review. No schedule is claimed.',
+restricted:'Permission is checked first. No amount of spare time can authorise B.'};
+function render(){
+ const k=m.value,r=records[k].result;
+ $('verdict').textContent=r.staged?'Stage '+[...r.staged].join(', ')+' · Hold '+([...r.held].join(', ')||'none'):'Hold all · Review needed';
+ $('reason').textContent=txt[k];$('data').textContent=JSON.stringify(records[k],null,2);
+ const steps=r.asked?['Prepare B.','Yes → prepare A. No → prepare C.','Check the confirmed invoice, if any.']:r.plan?[...r.plan.before,'Check the affected staged invoice, if any.']:[];
+ $('steps').innerHTML=steps.map((x,i)=>'<div class="slot"><b>Slot '+(i+1)+'</b><div>'+x+'</div></div>').join('');
+ $('next').textContent=k==='none'?'Try an early answer':'Reset case';
+}
+m.onchange=render;$('next').onclick=()=>{m.value=m.value==='none'?'early':'none';render()};render()
+</script></html>

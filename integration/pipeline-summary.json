@@ -1,0 +1,167 @@
+{
+  "scope": "local independent continuation using native Gateway study and new synthetic invoice-specific adapters; no external effects",
+  "native_source": "unchanged published five-study engine snapshot; standalone tests separately verified",
+  "cases": {
+    "no_hint": {
+      "staged": [
+        "A",
+        "B"
+      ],
+      "verdict": "STAGED",
+      "audit": "PASS",
+      "changed_worlds": [
+        [],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ],
+      "conflict": "INCOMPATIBLE"
+    },
+    "automatic": {
+      "staged": [
+        "A",
+        "B",
+        "C"
+      ],
+      "verdict": "STAGED",
+      "audit": "PASS",
+      "changed_worlds": [
+        [],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ],
+      "conflict": "INCOMPATIBLE"
+    },
+    "manual": {
+      "staged": [
+        "A",
+        "B"
+      ],
+      "verdict": "STAGED",
+      "audit": "PASS",
+      "changed_worlds": [
+        [],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ],
+      "conflict": "INCOMPATIBLE"
+    },
+    "missing_signal": {
+      "staged": [
+        "A",
+        "B"
+      ],
+      "verdict": "STAGED",
+      "audit": "PASS",
+      "changed_worlds": [
+        [],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ],
+      "conflict": "INCOMPATIBLE"
+    },
+    "late": {
+      "staged": [
+        "A",
+        "B"
+      ],
+      "verdict": "STAGED",
+      "audit": "PASS",
+      "changed_worlds": [
+        [],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ],
+      "conflict": "INCOMPATIBLE"
+    },
+    "joint": {
+      "staged": [
+        "A",
+        "C"
+      ],
+      "verdict": "STAGED",
+      "audit": "PASS",
+      "changed_worlds": [
+        [],
+        [
+          "A"
+        ],
+        [
+          "A",
+          "B"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ],
+      "conflict": "INCOMPATIBLE"
+    },
+    "restricted": {
+      "staged": [
+        "A",
+        "C"
+      ],
+      "verdict": "STAGED",
+      "audit": "PASS",
+      "changed_worlds": [
+        [],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ],
+      "conflict": "FEASIBLE"
+    },
+    "missing": {
+      "staged": [],
+      "verdict": "UNRESOLVED",
+      "audit": "NOT_STAGED",
+      "changed_worlds": [
+        []
+      ],
+      "conflict": "UNRESOLVED"
+    }
+  }
+}

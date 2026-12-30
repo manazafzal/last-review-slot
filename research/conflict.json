@@ -1,0 +1,34 @@
+{
+  "accepted": false,
+  "conflicts": {
+    "none": {
+      "world": "A",
+      "deadline": 2,
+      "needed": 2,
+      "available": 1
+    },
+    "A": {
+      "world": "B",
+      "deadline": 2,
+      "needed": 2,
+      "available": 1
+    },
+    "B": {
+      "world": "A",
+      "deadline": 2,
+      "needed": 2,
+      "available": 1
+    }
+  },
+  "minimal_changes": [
+    [
+      "earlier"
+    ],
+    [
+      "extend_A"
+    ],
+    [
+      "extend_B"
+    ]
+  ]
+}

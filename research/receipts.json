@@ -1,0 +1,518 @@
+{
+  "none": {
+    "input": {
+      "case": "supplier-01",
+      "source": "rate-file-v3",
+      "due": {
+        "A": 3,
+        "B": 3,
+        "C": 3
+      },
+      "routes": {
+        "north": "A",
+        "east": "B",
+        "west": "C"
+      },
+      "approved": "ABC",
+      "notice": 3,
+      "question": "A",
+      "arrival": 2,
+      "cost": 0,
+      "guaranteed": false,
+      "basis": "illustrative rules only"
+    },
+    "result": {
+      "status": "bounded",
+      "staged": "AB",
+      "held": "C",
+      "asked": null,
+      "obligations": [
+        {
+          "id": "A",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        },
+        {
+          "id": "B",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        }
+      ],
+      "plan": {
+        "before": [
+          "prepare A",
+          "prepare B"
+        ],
+        "branches": {
+          "no": {
+            "prepare": [],
+            "after": {
+              "": [],
+              "A": [
+                "check A"
+              ],
+              "B": [
+                "check B"
+              ],
+              "C": []
+            }
+          }
+        }
+      },
+      "conflicts_without_signal": [
+        [
+          "A",
+          "B",
+          "C"
+        ]
+      ],
+      "accepted_under_fixture_rules": true,
+      "release": "simulation only",
+      "source": "rate-file-v3"
+    }
+  },
+  "early": {
+    "input": {
+      "case": "supplier-01",
+      "source": "rate-file-v3",
+      "due": {
+        "A": 3,
+        "B": 3,
+        "C": 3
+      },
+      "routes": {
+        "north": "A",
+        "east": "B",
+        "west": "C"
+      },
+      "approved": "ABC",
+      "notice": 3,
+      "question": "A",
+      "arrival": 2,
+      "cost": 0,
+      "guaranteed": true,
+      "basis": "illustrative rules only"
+    },
+    "result": {
+      "status": "conditional",
+      "staged": "ABC",
+      "held": "",
+      "asked": "A",
+      "obligations": [
+        {
+          "id": "A",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        },
+        {
+          "id": "B",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        },
+        {
+          "id": "C",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        }
+      ],
+      "plan": {
+        "before": [
+          "prepare B"
+        ],
+        "branches": {
+          "no": {
+            "prepare": [
+              "prepare C"
+            ],
+            "after": {
+              "": [],
+              "B": [
+                "check B"
+              ],
+              "C": [
+                "check C"
+              ]
+            }
+          },
+          "yes": {
+            "prepare": [
+              "prepare A"
+            ],
+            "after": {
+              "A": [
+                "check A"
+              ]
+            }
+          }
+        }
+      },
+      "conflicts_without_signal": [
+        [
+          "A",
+          "B",
+          "C"
+        ]
+      ],
+      "accepted_under_fixture_rules": true,
+      "release": "simulation only",
+      "source": "rate-file-v3"
+    }
+  },
+  "manual": {
+    "input": {
+      "case": "supplier-01",
+      "source": "rate-file-v3",
+      "due": {
+        "A": 3,
+        "B": 3,
+        "C": 3
+      },
+      "routes": {
+        "north": "A",
+        "east": "B",
+        "west": "C"
+      },
+      "approved": "ABC",
+      "notice": 3,
+      "question": "A",
+      "arrival": 2,
+      "cost": 1,
+      "guaranteed": true,
+      "basis": "illustrative rules only"
+    },
+    "result": {
+      "status": "bounded",
+      "staged": "AB",
+      "held": "C",
+      "asked": null,
+      "obligations": [
+        {
+          "id": "A",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        },
+        {
+          "id": "B",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        }
+      ],
+      "plan": {
+        "before": [
+          "prepare A",
+          "prepare B"
+        ],
+        "branches": {
+          "no": {
+            "prepare": [],
+            "after": {
+              "": [],
+              "A": [
+                "check A"
+              ],
+              "B": [
+                "check B"
+              ],
+              "C": []
+            }
+          }
+        }
+      },
+      "conflicts_without_signal": [
+        [
+          "A",
+          "B",
+          "C"
+        ]
+      ],
+      "accepted_under_fixture_rules": true,
+      "release": "simulation only",
+      "source": "rate-file-v3"
+    }
+  },
+  "late": {
+    "input": {
+      "case": "supplier-01",
+      "source": "rate-file-v3",
+      "due": {
+        "A": 3,
+        "B": 3,
+        "C": 3
+      },
+      "routes": {
+        "north": "A",
+        "east": "B",
+        "west": "C"
+      },
+      "approved": "ABC",
+      "notice": 3,
+      "question": "A",
+      "arrival": 3,
+      "cost": 0,
+      "guaranteed": true,
+      "basis": "illustrative rules only"
+    },
+    "result": {
+      "status": "bounded",
+      "staged": "AB",
+      "held": "C",
+      "asked": null,
+      "obligations": [
+        {
+          "id": "A",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        },
+        {
+          "id": "B",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        }
+      ],
+      "plan": {
+        "before": [
+          "prepare A",
+          "prepare B"
+        ],
+        "branches": {
+          "no": {
+            "prepare": [],
+            "after": {
+              "": [],
+              "A": [
+                "check A"
+              ],
+              "B": [
+                "check B"
+              ],
+              "C": []
+            }
+          }
+        }
+      },
+      "conflicts_without_signal": [
+        [
+          "A",
+          "B",
+          "C"
+        ]
+      ],
+      "accepted_under_fixture_rules": true,
+      "release": "simulation only",
+      "source": "rate-file-v3"
+    }
+  },
+  "joint": {
+    "input": {
+      "case": "supplier-01",
+      "source": "rate-file-v3",
+      "due": {
+        "A": 3,
+        "B": 3,
+        "C": 3
+      },
+      "routes": {
+        "north": "A",
+        "east": "B",
+        "west": "C",
+        "combined": "AB"
+      },
+      "approved": "ABC",
+      "notice": 3,
+      "question": "A",
+      "arrival": 2,
+      "cost": 0,
+      "guaranteed": true,
+      "basis": "illustrative rules only"
+    },
+    "result": {
+      "status": "bounded",
+      "staged": "AC",
+      "held": "B",
+      "asked": null,
+      "obligations": [
+        {
+          "id": "A",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        },
+        {
+          "id": "C",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        }
+      ],
+      "plan": {
+        "before": [
+          "prepare A",
+          "prepare C"
+        ],
+        "branches": {
+          "no": {
+            "prepare": [],
+            "after": {
+              "": [],
+              "A": [
+                "check A"
+              ],
+              "AB": [
+                "check A"
+              ],
+              "B": [],
+              "C": [
+                "check C"
+              ]
+            }
+          }
+        }
+      },
+      "conflicts_without_signal": [
+        [
+          "AB"
+        ],
+        [
+          "A",
+          "B",
+          "C"
+        ]
+      ],
+      "accepted_under_fixture_rules": true,
+      "release": "simulation only",
+      "source": "rate-file-v3"
+    }
+  },
+  "missing": {
+    "input": {
+      "case": "supplier-01",
+      "source": null,
+      "due": {
+        "A": 3,
+        "B": 3,
+        "C": 3
+      },
+      "routes": {
+        "north": "A",
+        "east": "B",
+        "west": "C"
+      },
+      "approved": "ABC",
+      "notice": 3,
+      "question": "A",
+      "arrival": 2,
+      "cost": 0,
+      "guaranteed": true,
+      "basis": "illustrative rules only"
+    },
+    "result": {
+      "status": "unresolved",
+      "reason": "Missing source coverage",
+      "staged": "",
+      "held": "ABC"
+    }
+  },
+  "restricted": {
+    "input": {
+      "case": "supplier-01",
+      "source": "rate-file-v3",
+      "due": {
+        "A": 3,
+        "B": 3,
+        "C": 3
+      },
+      "routes": {
+        "north": "A",
+        "east": "B",
+        "west": "C"
+      },
+      "approved": "AC",
+      "notice": 3,
+      "question": "A",
+      "arrival": 2,
+      "cost": 0,
+      "guaranteed": true,
+      "basis": "illustrative rules only"
+    },
+    "result": {
+      "status": "bounded",
+      "staged": "AC",
+      "held": "B",
+      "asked": null,
+      "obligations": [
+        {
+          "id": "A",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        },
+        {
+          "id": "C",
+          "due": 3,
+          "steps": [
+            "prepare",
+            "check"
+          ]
+        }
+      ],
+      "plan": {
+        "before": [
+          "prepare A",
+          "prepare C"
+        ],
+        "branches": {
+          "no": {
+            "prepare": [],
+            "after": {
+              "": [],
+              "A": [
+                "check A"
+              ],
+              "B": [],
+              "C": [
+                "check C"
+              ]
+            }
+          }
+        }
+      },
+      "conflicts_without_signal": [],
+      "accepted_under_fixture_rules": true,
+      "release": "simulation only",
+      "source": "rate-file-v3"
+    }
+  }
+}

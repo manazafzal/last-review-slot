@@ -1,0 +1,465 @@
+{
+  "grid_cases": 432,
+  "all_three": [
+    100,
+    125,
+    100
+  ],
+  "minimal_core": {
+    "verdict": "INCOMPATIBLE",
+    "cores": [
+      {
+        "indices": [
+          1,
+          2,
+          3
+        ],
+        "worlds": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ]
+        ],
+        "proper_subsets": [
+          {
+            "omitted_index": 1,
+            "schedule": {
+              "shared": [
+                [
+                  1,
+                  "prepare",
+                  "B"
+                ],
+                [
+                  2,
+                  "prepare",
+                  "C"
+                ]
+              ],
+              "branches": [
+                [
+                  [
+                    "B"
+                  ],
+                  [
+                    [
+                      3,
+                      "check",
+                      "B"
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    "C"
+                  ],
+                  [
+                    [
+                      3,
+                      "check",
+                      "C"
+                    ]
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "omitted_index": 2,
+            "schedule": {
+              "shared": [
+                [
+                  1,
+                  "prepare",
+                  "A"
+                ],
+                [
+                  2,
+                  "prepare",
+                  "C"
+                ]
+              ],
+              "branches": [
+                [
+                  [
+                    "A"
+                  ],
+                  [
+                    [
+                      3,
+                      "check",
+                      "A"
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    "C"
+                  ],
+                  [
+                    [
+                      3,
+                      "check",
+                      "C"
+                    ]
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "omitted_index": 3,
+            "schedule": {
+              "shared": [
+                [
+                  1,
+                  "prepare",
+                  "A"
+                ],
+                [
+                  2,
+                  "prepare",
+                  "B"
+                ]
+              ],
+              "branches": [
+                [
+                  [
+                    "A"
+                  ],
+                  [
+                    [
+                      3,
+                      "check",
+                      "A"
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    "B"
+                  ],
+                  [
+                    [
+                      3,
+                      "check",
+                      "B"
+                    ]
+                  ]
+                ]
+              ]
+            }
+          }
+        ],
+        "deadline": {
+          "A": 3,
+          "B": 3,
+          "C": 3
+        },
+        "notice": 3
+      }
+    ],
+    "hypothetical_fixes": [
+      {
+        "proposed": "earlier_notice",
+        "schedule": {
+          "shared": [],
+          "branches": [
+            [
+              [],
+              []
+            ],
+            [
+              [
+                "A"
+              ],
+              [
+                [
+                  2,
+                  "prepare",
+                  "A"
+                ],
+                [
+                  3,
+                  "check",
+                  "A"
+                ]
+              ]
+            ],
+            [
+              [
+                "B"
+              ],
+              [
+                [
+                  2,
+                  "prepare",
+                  "B"
+                ],
+                [
+                  3,
+                  "check",
+                  "B"
+                ]
+              ]
+            ],
+            [
+              [
+                "C"
+              ],
+              [
+                [
+                  2,
+                  "prepare",
+                  "C"
+                ],
+                [
+                  3,
+                  "check",
+                  "C"
+                ]
+              ]
+            ]
+          ]
+        },
+        "requires_confirmation": true
+      },
+      {
+        "proposed": "extend_A",
+        "schedule": {
+          "shared": [
+            [
+              1,
+              "prepare",
+              "B"
+            ],
+            [
+              2,
+              "prepare",
+              "C"
+            ]
+          ],
+          "branches": [
+            [
+              [],
+              []
+            ],
+            [
+              [
+                "A"
+              ],
+              [
+                [
+                  3,
+                  "prepare",
+                  "A"
+                ],
+                [
+                  4,
+                  "check",
+                  "A"
+                ]
+              ]
+            ],
+            [
+              [
+                "B"
+              ],
+              [
+                [
+                  3,
+                  "check",
+                  "B"
+                ]
+              ]
+            ],
+            [
+              [
+                "C"
+              ],
+              [
+                [
+                  3,
+                  "check",
+                  "C"
+                ]
+              ]
+            ]
+          ]
+        },
+        "requires_confirmation": true
+      },
+      {
+        "proposed": "extend_B",
+        "schedule": {
+          "shared": [
+            [
+              1,
+              "prepare",
+              "A"
+            ],
+            [
+              2,
+              "prepare",
+              "C"
+            ]
+          ],
+          "branches": [
+            [
+              [],
+              []
+            ],
+            [
+              [
+                "A"
+              ],
+              [
+                [
+                  3,
+                  "check",
+                  "A"
+                ]
+              ]
+            ],
+            [
+              [
+                "B"
+              ],
+              [
+                [
+                  3,
+                  "prepare",
+                  "B"
+                ],
+                [
+                  4,
+                  "check",
+                  "B"
+                ]
+              ]
+            ],
+            [
+              [
+                "C"
+              ],
+              [
+                [
+                  3,
+                  "check",
+                  "C"
+                ]
+              ]
+            ]
+          ]
+        },
+        "requires_confirmation": true
+      },
+      {
+        "proposed": "extend_C",
+        "schedule": {
+          "shared": [
+            [
+              1,
+              "prepare",
+              "A"
+            ],
+            [
+              2,
+              "prepare",
+              "B"
+            ]
+          ],
+          "branches": [
+            [
+              [],
+              []
+            ],
+            [
+              [
+                "A"
+              ],
+              [
+                [
+                  3,
+                  "check",
+                  "A"
+                ]
+              ]
+            ],
+            [
+              [
+                "B"
+              ],
+              [
+                [
+                  3,
+                  "check",
+                  "B"
+                ]
+              ]
+            ],
+            [
+              [
+                "C"
+              ],
+              [
+                [
+                  3,
+                  "prepare",
+                  "C"
+                ],
+                [
+                  4,
+                  "check",
+                  "C"
+                ]
+              ]
+            ]
+          ]
+        },
+        "requires_confirmation": true
+      }
+    ]
+  },
+  "comparator": {
+    "verdict": "PASS",
+    "summary": {
+      "baseline": {
+        "counts": {
+          "cases": 1,
+          "staged": 2,
+          "held": 0,
+          "empty": 0,
+          "worst_case_slots": 3
+        },
+        "groups": {
+          "late": {
+            "cases": 1,
+            "staged": 2
+          }
+        }
+      },
+      "candidate": {
+        "counts": {
+          "cases": 1,
+          "staged": 2,
+          "held": 0,
+          "empty": 0,
+          "worst_case_slots": 3
+        },
+        "groups": {
+          "late": {
+            "cases": 1,
+            "staged": 2
+          }
+        }
+      }
+    },
+    "scope": "synthetic worst-case slots, not observed reviewer minutes"
+  }
+}
