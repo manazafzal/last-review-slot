@@ -19,3 +19,4 @@ psql=("$bin/psql" -X -h 127.0.0.1 -p "$port" -U proof_admin -v ON_ERROR_STOP=1)
 "${psql[@]}" -d proof_fixture -f db/001_proofweave.sql >/dev/null
 "${psql[@]}" -d proof_fixture -f db/002_curated_fixtures.sql >/dev/null
 PROOF_ADMIN="postgresql://proof_admin@127.0.0.1:$port/proof_fixture" PROOF_OPERATOR="postgresql://proofweave_operator@127.0.0.1:$port/proof_fixture" node --test tests/postgres.test.mjs
+PROOF_ADMIN="postgresql://proof_admin@127.0.0.1:$port/proof_fixture" node tests/contention.mjs

@@ -44,7 +44,7 @@ async function transition(c,res,kind,overrides={}){
     expectedCalendar:s.calendarRevision,kind,newCase:null,observation:null,leaseToken:res.payload.leaseToken,fences:res.payload.fences,
     throughSlot:s.elapsedThrough,...overrides};
 }
-const evidence={cases:[],checks:{},scope:'Disposable actual PostgreSQL 17; synthetic fixtures, no hosted data'};
+const evidence={cases:[],checks:{},scope:'Disposable PostgreSQL (see databaseVersion); synthetic fixtures, no hosted data'};
 function pass(name,extra=true){evidence.checks[name]=extra}
 async function checkReceipt(r,kind){assert.equal(r.payload.kind,kind);assert.ok(verifyEnvelope('receipt',r,'receipt-v3',signer.publicKey))}
 async function readRows(){const r=await admin.query('SELECT e.*,o.receipt FROM portfolio_v3_proof.events e JOIN portfolio_v3_proof.receipt_outbox o USING(operation_id) ORDER BY sequence');return r.rows}
@@ -128,6 +128,8 @@ test('Actual PostgreSQL lifecycle, auth, rollback, race and append-only audit',a
     const winCase=[c,d][winner],winRequest=[same,competing][winner],r=proposals[winner];
     await checkReceipt(r,'RESERVED');
     pass('concurrent_admission_one_commit',proposals.map(x=>x.payload?.kind||x.status));
+    const duplicate=await Promise.all([control.reserve(winRequest),control.reserve(winRequest)]);
+    for(const response of duplicate)assert.deepEqual(response,r);
     const replay=await new Coordinator(operator,trust).reserve(winRequest);
     assert.deepEqual(replay,r); assert.equal((await control.reserve({...winRequest,leaseSeconds:61})).status,'CONFLICT');
     pass('lost_ack_retry_same_signed_result_and_conflict');

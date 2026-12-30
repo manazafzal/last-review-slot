@@ -94,3 +94,63 @@ test('multi-reviewer independent exact oracle and tamper/absence controls',()=>{
   for(const change of [{caseId:123},{horizon:3.1},{worlds:[]},{reviewers:[]}])assert.throws(()=>solve({...c,...change}));
   console.log('MULTI_EVIDENCE '+JSON.stringify({admitted:r.admitted,absent:solve(absent).admitted,branches:Object.keys(r.branches)}));
 });
+
+test('legacy generator cannot supply the full coverage matrix',()=>{
+  const counts={};
+  for(const c of randomCases(329076,1000)){
+    const key=[c.reviewers.length,c.drafts.length].join('x');
+    counts[key]=(counts[key]||0)+1;
+  }
+  assert.deepEqual(counts,{'2x1':554,'1x2':446});
+});
+
+test('stratified admission, independent oracle and monotonicity',()=>{
+  const matrix={}, times=[], unique=new Set();
+  let state=42,maxNodes=0;
+  const pick=n=>Math.floor(n*((state=(1664525*state+1013904223)>>>0)/2**32));
+  for(let r=1;r<=3;r++)for(let d=1;d<=4;d++){
+    const key=r+'x'+d;
+    matrix[key]=0;
+    for(let i=0;i<56;i++){
+      const horizon=2+i%7,notice=1+pick(horizon-1);
+      const reviewers=Array.from({length:r},(_,j)=>({
+        id:'r'+j,skills:pick(3)?['a','b']:['a'],
+        available:Array.from({length:horizon},(_,s)=>s).filter(()=>pick(4)>0).slice(-2)
+      }));
+      const drafts=Array.from({length:d},(_,j)=>({
+        id:'d'+j,skill:pick(2)?'a':'b',correctionSkill:'b',reviewBy:pick(horizon),
+        correctionBy:notice+pick(horizon-notice),priority:1+pick(2),authority:'ALLOW'
+      }));
+      const worlds=Array.from({length:1+i%8},(_,j)=>({id:'w'+j,
+        corrections:Object.fromEntries(drafts.filter(()=>j&&pick(2)).map(x=>[x.id,1]))}));
+      const reserved=i%3===0&&reviewers[0].available.length?[{reviewer:'r0',slot:reviewers[0].available[0]}]:[];
+      const c={caseId:'stratified',revision:1,reviewers,drafts,worlds,horizon,notice,reserved};
+      unique.add(canonical(c));
+      const t=performance.now(), plan=solve(c);
+      times.push(performance.now()-t);
+      assert.ok(plan.branches && verify(c,plan).ok);
+      maxNodes=Math.max(maxNodes,plan.nodes);
+      assert.deepEqual(plan.admitted,oracle(c),canonical(c));
+      function optimum(fixture){
+        const p=solve(fixture);
+        assert.ok(p.branches && verify(fixture,p).ok);
+        return p.admitted.length;
+      }
+      if(worlds.length>1)assert.ok(optimum({...c,worlds:worlds.slice(0,-1)})>=plan.admitted.length);
+      const more=structuredClone(c);
+      const extra=Array.from({length:horizon},(_,s)=>s).find(s=>!reviewers[0].available.includes(s));
+      if(extra!==undefined){
+        more.reviewers[0].available.push(extra);
+        assert.ok(optimum(more)>=plan.admitted.length);
+      }
+      matrix[key]++;
+    }
+    assert.equal(matrix[key],56);
+  }
+  assert.equal(unique.size,672);
+  const big=multiCase();
+  big.reviewers=Array.from({length:4},(_,i)=>({...big.reviewers[0],id:'r'+i}));
+  assert.throws(()=>solve(big),/three/);
+  times.sort((a,b)=>a-b);
+  console.log('STRATA',JSON.stringify({matrix,unique:unique.size,maxNodes,p95:times[638],holds:0}));
+});

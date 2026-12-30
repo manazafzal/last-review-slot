@@ -1,0 +1,23 @@
+name: ProofWeave
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: v3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: sha256sum -c SHA256SUMS
+      - run: npm test
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+          PG_BIN_DIR="$(pg_config --bindir)" PG_SHARE_DIR="$(pg_config --sharedir)" npm run test:postgres
+      - run: git diff --exit-code
