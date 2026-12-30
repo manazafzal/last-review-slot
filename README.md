@@ -1,7 +1,7 @@
 # ProofWeave
 ## Integrated AI Decision Assurance · Decision Recovery & Correction Planner
 
-ProofWeave connects five independent studies into a bounded decision-recovery workflow. The interactive research application is available at [manazafzal.com.au/experiment/](https://manazafzal.com.au/experiment/). The repository URL retains the original working name, Last Review Slot.
+ProofWeave builds on five independent studies in a bounded decision-recovery workflow. The local pipeline invokes a pinned snapshot of the published Agent Gateway code and uses separately implemented adapters for the other four study roles; it does not integrate five hosted products. The browser workbench runs only the scheduling model. The interactive research application is available at [manazafzal.com.au/experiment/](https://manazafzal.com.au/experiment/). The repository URL retains the original working name, Last Review Slot.
 
 This local continuation implements a single synthetic source-to-decision pipeline using a read-only snapshot of the published five-study code plus separately implemented invoice-specific adapters. It is not a claim that the previous private Codex Task 04 files were recovered. Those links remained unavailable; the original five study repositories and CV are preserved. The public portfolio now links to the independent research application. There are no customer records, model calls, network service, real invoices, payments or external actions.
 
