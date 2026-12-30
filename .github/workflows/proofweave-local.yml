@@ -22,6 +22,13 @@ jobs:
       - name: Install local runtime
         run: |
           sudo apt-get update
+          # PostgreSQL 17 is not in Ubuntu 24.04's default package snapshot.
+          sudo apt-get install -y curl ca-certificates gnupg
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+          test "$(gpg --show-keys --with-colons /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc | awk -F: '/^fpr:/{print $10;exit}')" = B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
           sudo apt-get install -y postgresql-${{ matrix.postgres }}
           /usr/lib/postgresql/${{ matrix.postgres }}/bin/postgres --version
           npm ci --ignore-scripts --no-audit --no-fund
