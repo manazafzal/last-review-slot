@@ -1,0 +1,12 @@
+API_EVIDENCE {"fixture":"multi-review","admitted":["a","b","c"],"match":true,"caseHash":"060aaf195a4c07a0489d23e053e9a5c10ae0a3a656940d209e3b5ac9945186d8","receiptHash":"ff645b2b1beb1d153bf0d35a555c2946e8b5f1ba2d0c47d8633da0e342e1992f","computeMs":8.269}
+API_EVIDENCE {"fixture":"reviewer-absent","admitted":["a"],"match":true,"caseHash":"7c25264e7f3215ac8626185f621597ae2eba94bfe364fb69f955d7dfea1345dd","receiptHash":"3cea179a96f9cdafca330aa301b4a082b90a25beee5597ce8a1f444e247cfc16","computeMs":1.434}
+API_EVIDENCE {"fixture":"capacity-conflict","admitted":["a","b"],"match":true,"caseHash":"d7434fe25d7070d6ea0b47143e9110d02d0e9ea00f46b939384790f1345805d7","receiptHash":"57f3b55e9c23ca4f072da104c00ca4c8f8f8eed734d230527645e4eff0ea6a65","computeMs":12.984}
+✔ fixed read-only curated API recomputes exact stored fixture hashes and rejects malformed inputs (105.550326ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 459.463161
