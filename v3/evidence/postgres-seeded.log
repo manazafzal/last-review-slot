@@ -1,0 +1,10 @@
+PROOF_EVIDENCE {"cases":[],"checks":{"unsigned_wrong_key_expired_stale_reviewer_policy_roster_denied":true,"rollback_no_reservation_no_receipt_no_slot":true,"time_budget_fail_closed_before_mutation":true,"actual_contended_postgres_deadline_no_mutation":true,"postcommit_outbox_restart_and_concurrent_idempotent_publication":true,"atomic_concurrent_closure_one_event":["CANCELLED","STALE_CALENDAR"],"concurrent_admission_one_commit":["STALE_CALENDAR","RESERVED"],"lost_ack_retry_same_signed_result_and_conflict":true,"receipt_ed25519_tampering":true,"cancel_releases_future_and_prevents_approval_replay":true,"lease_expiry_distinct_from_approval_expiry_and_done_blocked":true,"expired_worker_fenced_after_reacquisition":true,"atomic_execution_claim_and_idempotence":true,"supersession_stale_approval_and_reviewer_absence":true,"done_explicit_synthetic_observation_spent_time_not_reused":true,"unknown_execution_no_automatic_reexecution":true,"actual_postgresql_anon_rpc_and_server_compute":[["multi-review",3,"ff645b2b1beb1d153bf0d35a555c2946e8b5f1ba2d0c47d8633da0e342e1992f"],["reviewer-absent",1,"3cea179a96f9cdafca330aa301b4a082b90a25beee5597ce8a1f444e247cfc16"],["capacity-conflict",2,"57f3b55e9c23ca4f072da104c00ca4c8f8f8eed734d230527645e4eff0ea6a65"]],"append_only_signed_hash_chain_and_least_privilege":{"ok":true,"events":14,"active":0,"spent":1,"reservations":6,"consumed":6,"errors":[]}},"scope":"Disposable actual PostgreSQL 17; synthetic fixtures, no hosted data","databaseVersion":"PostgreSQL 17.12 (Debian 17.12-0+deb13u1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"}
+✔ Actual PostgreSQL lifecycle, auth, rollback, race and append-only audit (5423.7138ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5665.150351

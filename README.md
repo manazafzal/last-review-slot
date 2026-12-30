@@ -1,5 +1,11 @@
 # ProofWeave
-## Integrated AI Decision Assurance · Decision Recovery & Correction Planner
+## Reviewer-capacity assurance · bounded corrective scheduling
+
+**Current implementation: [ProofWeave v3](v3/README.md)**. The v3 system models independent reviewer capacity and uncertain correction obligations. It uses a real disposable PostgreSQL-tested fenced reservation lifecycle, signed approvals, transactional outbox and exact seeded scheduling oracle. [Local evidence](v3/evidence/) · [Public workbench](https://manazafzal.com.au/experiment/).
+
+The public free staging endpoint recomputes three signed, synthetic scenarios from PostgreSQL; no operator mutations, customer data or real actions are exposed. The previous five-study adapter pipeline is retained below as historical research, not the current standalone product or an integration of five hosted products.
+
+## Historical v1 reference (retained)
 
 ProofWeave builds on five independent studies in a bounded decision-recovery workflow. The local pipeline invokes a pinned snapshot of the published Agent Gateway code and uses separately implemented adapters for the other four study roles; it does not integrate five hosted products. The browser workbench runs only the scheduling model. The interactive research application is available at [manazafzal.com.au/experiment/](https://manazafzal.com.au/experiment/). The repository URL retains the original working name, Last Review Slot.
 

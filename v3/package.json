@@ -1,0 +1,13 @@
+{
+  "name": "proofweave-v3-research",
+  "private": true,
+  "type": "module",
+  "version": "3.0.0",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "test": "node --test tests/solver-oracle.test.mjs tests/signatures.test.mjs tests/public-api.test.mjs",
+    "test:postgres": "bash tests/run-postgres.sh",
+    "test:legacy-red": "python3 -B tests/legacy_red.py .."
+  },
+  "dependencies": {"pg": "8.16.3"}
+}

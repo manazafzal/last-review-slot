@@ -1,0 +1,51 @@
+test_completion_releases_calendar (__main__.LegacyGaps.test_completion_releases_calendar) ... FAIL
+test_raw_boolean_is_not_a_signed_approval (__main__.LegacyGaps.test_raw_boolean_is_not_a_signed_approval) ... FAIL
+test_receipt_has_asymmetric_signature (__main__.LegacyGaps.test_receipt_has_asymmetric_signature) ... FAIL
+test_supersession_releases_stale_calendar (__main__.LegacyGaps.test_supersession_releases_stale_calendar) ... FAIL
+
+======================================================================
+FAIL: test_completion_releases_calendar (__main__.LegacyGaps.test_completion_releases_calendar)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<v3-root>/tests/legacy_red.py", line 20, in test_completion_releases_calendar
+    self.assertTrue(callable(getattr(c,'complete',None)),
+AssertionError: False is not true : Calendar can never release completed reservations: no completion operation
+
+======================================================================
+FAIL: test_raw_boolean_is_not_a_signed_approval (__main__.LegacyGaps.test_raw_boolean_is_not_a_signed_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<v3-root>/tests/legacy_red.py", line 13, in test_raw_boolean_is_not_a_signed_approval
+    self.assertFalse(result['approved'],'Unsigned caller boolean must not grant approval')
+AssertionError: True is not false : Unsigned caller boolean must not grant approval
+
+======================================================================
+FAIL: test_receipt_has_asymmetric_signature (__main__.LegacyGaps.test_receipt_has_asymmetric_signature)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<v3-root>/tests/legacy_red.py", line 38, in test_receipt_has_asymmetric_signature
+    self.assertIn('signature',out,'SHA-256 digest alone is not an authenticating signature')
+AssertionError: 'signature' not found in {'calendar_after': 1, 'calendar_before': 0, 'case_digest': '89fe6b5e6c5739e680c3404b1732de5d1e7f848cd93005e40b5b2f4a99c6564f', 'case_id': 'invoice-set', 'held': ['B', 'C'], 'operation_id': 'initial', 'plan': {'branches': [[[], []], [['A'], [[2, 'check', 'A']]], [['B'], []], [['C'], []]], 'shared': [[1, 'prepare', 'A']]}, 'reason': 'verified finite plan; conservative union across branches', 'receipt_digest': 'b6c278118375bb5ce0564b289003cf6ad7d2efe7e8338d187549b5ab526d7665', 'reserved_slots': [1, 2], 'scope': 'synthetic local queue, no invoice sent', 'staged': ['A'], 'status': 'STAGED'} : SHA-256 digest alone is not an authenticating signature
+
+======================================================================
+FAIL: test_supersession_releases_stale_calendar (__main__.LegacyGaps.test_supersession_releases_stale_calendar)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<v3-root>/tests/legacy_red.py", line 29, in test_supersession_releases_stale_calendar
+    c.register_evidence(dict(x,source_revision='updated'))
+  File "<v3-root>/legacy/integration/coordinator.py", line 98, in register_evidence
+    c.rollback();raise ValueError('staged case requires explicit supersession workflow')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: staged case requires explicit supersession workflow
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<v3-root>/tests/legacy_red.py", line 31, in test_supersession_releases_stale_calendar
+    self.fail('Evidence revision cannot supersede staged case, even after process restart')
+AssertionError: Evidence revision cannot supersede staged case, even after process restart
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.143s
+
+FAILED (failures=4)

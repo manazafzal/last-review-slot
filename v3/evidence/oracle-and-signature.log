@@ -1,0 +1,14 @@
+✔ strict canonical UTF8 bytes, domain separation and byte alteration (6.326263ms)
+✔ key validity windows and trusted historical snapshot distinguish invalid-at-signing (2.479935ms)
+ORACLE_EVIDENCE {"seed":329076,"checked":1000,"admitted":602,"maxNodes":89,"scope":"Bounded synthetic cases; exact independent enumeration"}
+MULTI_EVIDENCE {"admitted":["a","b","c"],"absent":["a"],"branches":["clear","finance-change","cross-team-change","joint-change"]}
+✔ 1000 seeded finite cases matched independently enumerated exact robust subset (314.865802ms)
+✔ multi-reviewer independent exact oracle and tamper/absence controls (5.763651ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 522.982292
