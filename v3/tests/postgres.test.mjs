@@ -44,7 +44,7 @@ async function transition(c,res,kind,overrides={}){
     expectedCalendar:s.calendarRevision,kind,newCase:null,observation:null,leaseToken:res.payload.leaseToken,fences:res.payload.fences,
     throughSlot:s.elapsedThrough,...overrides};
 }
-const evidence={cases:[],checks:{},scope:'Disposable PostgreSQL (see databaseVersion); synthetic fixtures, no hosted data'};
+const evidence={cases:[],checks:{},scope:'Disposable actual PostgreSQL (runtime version below); synthetic fixtures, no hosted data'};
 function pass(name,extra=true){evidence.checks[name]=extra}
 async function checkReceipt(r,kind){assert.equal(r.payload.kind,kind);assert.ok(verifyEnvelope('receipt',r,'receipt-v3',signer.publicKey))}
 async function readRows(){const r=await admin.query('SELECT e.*,o.receipt FROM portfolio_v3_proof.events e JOIN portfolio_v3_proof.receipt_outbox o USING(operation_id) ORDER BY sequence');return r.rows}
@@ -107,6 +107,12 @@ test('Actual PostgreSQL lifecycle, auth, rollback, race and append-only audit',a
     const pending=await deferred.reserve(crashRequest);
     assert.equal(pending.status,'COMMITTED_PENDING_RECEIPT');
     assert.equal((await projection()).outbox.filter(x=>x.receipt===null).length,1);
+    const rotatedKey=generateKeyPairSync('ed25519');
+    const rotated=new Coordinator(operator,{...trust,receiptKey:{
+      ...rotatedKey,...keyWindow,keyId:'receipt-v4',snapshotVersion:'receipt-registry-v4'}});
+    assert.equal((await rotated.recoverPending())[0].status,'RECEIPT_KEY_UNAVAILABLE');
+    assert.equal((await projection()).outbox.filter(x=>x.receipt===null).length,1);
+    pass('pending_receipt_rotation_holds_without_original_signing_identity');
     const restarted=new Coordinator(operator,trust);
     const [pendingOne,pendingTwo]=await Promise.all([restarted.recoverPending(),control.recoverPending()]);
     const published=await control.reserve(crashRequest);
@@ -120,6 +126,104 @@ test('Actual PostgreSQL lifecycle, auth, rollback, race and append-only audit',a
     assert.equal(closure.filter(x=>x.payload?.kind==='CANCELLED').length,1);
     assert.ok(closure.some(x=>['STALE_CALENDAR','NOT_ACTIVE'].includes(x.status)));
     pass('atomic_concurrent_closure_one_event',closure.map(x=>x.payload?.kind||x.status));
+    // Force a genuine TOCTOU schedule: duplicate prior lookup happens before
+    // the original commits, but duplicate snapshot deliberately follows it.
+    const retryRequest=await request(c), delayedRetry=new Coordinator(operator,trust);
+    let snapshotReached, resumeSnapshot;
+    const reached=new Promise(resolve=>{snapshotReached=resolve});
+    const resume=new Promise(resolve=>{resumeSnapshot=resolve});
+    const originalSnapshot=delayedRetry.snapshot.bind(delayedRetry);
+    delayedRetry.snapshot=async id=>{snapshotReached();await resume;return originalSnapshot(id)};
+    const retryPromise=delayedRetry.reserve(retryRequest);
+    await reached;
+    const initialReceipt=await control.reserve(retryRequest);
+    await checkReceipt(initialReceipt,'RESERVED');
+    resumeSnapshot();
+    const duplicateReceipt=await retryPromise;
+    assert.deepEqual(duplicateReceipt,initialReceipt,'stable same-operation result across delayed snapshot');
+    await checkReceipt(await control.transition(await transition(c,initialReceipt,'CANCELLED')),'CANCELLED');
+    pass('duplicate_rechecked_after_snapshot_race');
+    // Separate clients synchronize before the same calendar revision.
+    // One operation is committed per contention round. Losers must not
+    // allocate cells; cancellation resets capacity before the next round.
+    const loadPool=new pg.Pool({connectionString:process.env.PROOF_OPERATOR,max:16});
+    const loadResults=[];
+    async function auditNow(){
+      const a=verifyHistory(await readRows(),await projection(),'receipt-v3',signer.publicKey);
+      assert.ok(a.ok,JSON.stringify(a));return a;
+    }
+    try {
+      for(const concurrency of [1,4,16]){
+        const elapsed=[],lockWait=[],txDurations=[];
+        let wins=0,conflicts=0;
+        for(let round=0;round<8;round++){
+          const clients=await Promise.all(Array.from({length:concurrency},()=>loadPool.connect()));
+          const reqs=await Promise.all(clients.map(()=>request(c)));
+          const pids=await Promise.all(clients.map(x=>x.query('SELECT pg_backend_pid() AS id')));
+          assert.equal(new Set(pids.map(x=>x.rows[0].id)).size,concurrency);
+          let start;
+          const barrier=new Promise(resolve=>{start=resolve});
+          const began=performance.now();
+          try{
+            const jobs=clients.map(async (client,i)=>{
+              await barrier;
+              const t=performance.now();
+              // Instrument actual mutation function elapsed, which includes
+              // calendar lock, SQL validation and writes; no subtraction guess.
+              const instance=new Coordinator(client,{...trust,receiptClient:operator});
+              const call=instance.call.bind(instance);
+              instance.call=async(name,...args)=>{
+                const a=performance.now();
+                try{return await call(name,...args)}finally{
+                  if(name==='reserve')txDurations.push(performance.now()-a);
+                }
+              };
+              const result=await instance.reserve(reqs[i]);
+              elapsed.push(performance.now()-t);return result;
+            });
+            start();const results=await Promise.all(jobs);
+            const winner=results.filter(x=>x.payload?.kind==='RESERVED');
+            assert.equal(winner.length,1);
+            wins++;
+            assert.ok(results.every(x=>x.payload||['STALE_CALENDAR','ACTIVE_RESERVATION','CAPACITY_CONFLICT'].includes(x.status)));
+            conflicts+=results.length-1;
+            assert.equal((await projection()).active.length,winner[0].payload.holds.length);
+            await auditNow();
+            await control.transition(await transition(c,winner[0],'CANCELLED'));
+            assert.equal((await projection()).active.length,0);
+            await auditNow();
+          }finally{for(const client of clients)client.release()}
+          // Explicit calendar-lock probe on separate admin clients:
+          // fixed 2ms hold, no mutation; isolates lock contention.
+          const lockPool=new pg.Pool({connectionString:process.env.PROOF_ADMIN,max:16});
+          try{
+            const ls=await Promise.all(Array.from({length:concurrency},()=>lockPool.connect()));
+            let release;const open=new Promise(resolve=>{release=resolve});
+            const locked=ls.map(async client=>{
+              await client.query('BEGIN');
+              await open;
+              const t=performance.now();
+              try{
+                await client.query('SELECT revision FROM portfolio_v3_proof.calendar WHERE singleton FOR UPDATE');
+                lockWait.push(performance.now()-t);
+                await wait(2);
+                await client.query('COMMIT');
+              }finally{await client.query('ROLLBACK');client.release()}
+            });
+            release();await Promise.all(locked);
+          }finally{await lockPool.end()}
+          // Throughput records end-to-end mixed benchmark cycle: request
+          // race + audits + lock probe. It is not server throughput.
+          elapsed.elapsedWall=(elapsed.elapsedWall||0)+performance.now()-began;
+        }
+        const p95=x=>[...x].sort((a,b)=>a-b)[Math.ceil(x.length*.95)-1];
+        loadResults.push({concurrency,rounds:8,attempts:elapsed.length,wins,conflicts,
+          mixedCycleAttemptsPerSecond:elapsed.length/(elapsed.elapsedWall/1000),
+          latencyMs:elapsed,mutationSqlMs:txDurations,probeLockWaitMs:lockWait,
+          p95LatencyMs:p95(elapsed),p95MutationSqlMs:p95(txDurations),p95ProbeLockWaitMs:p95(lockWait)});
+      }
+    }finally{await loadPool.end()}
+    pass('barrier_load_and_verified_projection_after_every_round',loadResults);
     const same=await request(c), competing=await request(d);
     const proposals=await Promise.all([control.reserve(same),control.reserve(competing)]);
     const winner=proposals.findIndex(x=>x.payload?.kind==='RESERVED');
@@ -170,6 +274,13 @@ test('Actual PostgreSQL lifecycle, auth, rollback, race and append-only audit',a
     const sup=await control.transition(await transition(winCase,beforeSup,'SUPERSEDED',{newCase: newCase}));
     await checkReceipt(sup,'SUPERSEDED');
     assert.equal((await snapshot(winCase.caseId)).case.revision,2);
+    const revisions=(await admin.query('SELECT revision,payload,evidence_hash FROM portfolio_v3_proof.case_revisions WHERE case_id=$1 ORDER BY revision',[winCase.caseId])).rows;
+    assert.equal(revisions.length,2);
+    assert.deepEqual(revisions[0].payload,winCase);
+    assert.equal(revisions[0].evidence_hash,hash(winCase));
+    assert.equal(revisions[1].evidence_hash,hash(newCase));
+    pass('old_immutable_revision_still_readable');
+
     assert.equal((await control.reserve(await request(winCase))).status,'STALE_EVIDENCE');
     assert.equal((await control.reserve(await request(newCase,{approvals:s0.approvals}))).status,'NO_TRUSTED_APPROVAL');
     const afterSup=await control.reserve(await request(newCase));await checkReceipt(afterSup,'RESERVED');

@@ -1,0 +1,11 @@
+✔ damaged exported plans return structured non-verification instead of throwing (5.909798ms)
+✔ unreadable database registry returns controlled 503 instead of rejecting HTTP handler (4.356563ms)
+✔ canonical dense array contract rejects a missing position with stray array properties (0.406203ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.084539

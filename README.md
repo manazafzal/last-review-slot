@@ -1,4 +1,6 @@
 # ProofWeave
+
+**[1,400-case operator scenario assurance and public workload evidence](v3/evidence/scenario-campaign/REPORT.md)**
 ## Reviewer-capacity assurance · bounded corrective scheduling
 
 **Current implementation: [ProofWeave v3](v3/README.md)**. The v3 system models independent reviewer capacity and uncertain correction obligations. It uses a real disposable PostgreSQL-tested fenced reservation lifecycle, signed approvals, transactional outbox and exact seeded scheduling oracle. [Local evidence](v3/evidence/) · [Public workbench](https://manazafzal.com.au/experiment/).

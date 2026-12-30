@@ -26,6 +26,10 @@ Node 22+ with `npm install` (exact pg dependency); Python3 for historical red te
 - `evidence/oracle-and-signature.log`: 1,000 finite synthetic exact oracle cases, seed 329076, all matched, 602 admissions, max 89 search nodes; multi-reviewer 3/3, absent reviewer 1/3; strict canonical and historical key tests.
 - `evidence/public-api.log`: fixed endpoint case list and all 3 exact result/receipt hashes, malformed/unknown/POST/origin/DB-down/corrupt evidence rejected. This is a local handler transport test, not hosted user traffic.
 
+## Broad scenario campaign
+
+[Campaign report and reproducible evidence](evidence/scenario-campaign/REPORT.md): 1,400 primary scenarios (1,200 unique generated constraint cases plus 200 retrospective batches derived from 800 public Wikimedia Gerrit review records, with synthetic staffing/authority). All passed the independent exact oracle after four defect/utility corrections. 1,200 extra revision controls and engine/edge parity are reported separately. This is model/workload evidence, not human participation or field outcomes.
+
 ## Free hosting staging
 
 Only after local verification, apply `db/001_proofweave.sql` then frozen `db/002_curated_fixtures.sql` to an explicitly authorized staging project with reserved `portfolio_v3_proof` namespace (do not overwrite any existing schema). Deploy the content of `supabase/functions/proofweave-v3/` as `proofweave-v3` using the project's own `SUPABASE_URL` and `SUPABASE_ANON_KEY` environment variables. Public function can be unauthenticated because it serves only a named fixed read-only study list and bounded curated computation; no public write paths. Do not create or grant the trusted operator role on hosting until a separate authenticated/operator deployment is reviewed.

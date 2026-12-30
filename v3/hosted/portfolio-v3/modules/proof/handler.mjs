@@ -1,4 +1,4 @@
-import {solve,verify,hash,canonical} from './solver.mjs';
+import {solve,verify,hash} from './solver.mjs';
 import {verifyHostedFixture} from './verify-webcrypto.mjs';
 import {trustedCuratedKey} from './curated-key.mjs';
 const whitelist=Object.freeze(['multi-review','reviewer-absent','capacity-conflict']);
@@ -34,7 +34,8 @@ export function createHandler({supabaseUrl,anonKey,fetcher=fetch}) {
     row=JSON.parse(raw);
   }catch{return json(503,{status:'DATABASE_UNAVAILABLE'})}
   if(fixture===null) {
-    if(!row||!Array.isArray(row.fixtures)||canonical([...row.fixtures].sort())!==canonical([...whitelist].sort()))
+    if(!row||!Array.isArray(row.fixtures)||row.fixtures.length!==whitelist.length||
+      new Set(row.fixtures).size!==whitelist.length||row.fixtures.some(x=>!whitelist.includes(x)))
      return json(503,{status:'CURATED_REGISTRY_MISMATCH'});
     return json(200,{status:'READY',scope,fixtures:row.fixtures,publicKey:trustedCuratedKey});
   }

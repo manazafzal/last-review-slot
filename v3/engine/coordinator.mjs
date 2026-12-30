@@ -87,8 +87,15 @@ export class Coordinator {
     if(old) return old;
     const s=await this.snapshot(r.caseId);
     if(!s.case||s.evidenceHash!==r.evidenceHash||s.case.revision!==r.revision||
-      hash(s.case)!==s.evidenceHash) return {status:'STALE_EVIDENCE'};
-    if(s.calendarRevision!==r.expectedCalendar) return {status:'STALE_CALENDAR'};
+      hash(s.case)!==s.evidenceHash) {
+      return await this.prior(r.operationId,requestHash)||{status:'STALE_EVIDENCE'};
+    }
+    // A concurrent identical operation can commit between the initial
+    // prior lookup and this snapshot. Re-read the immutable operation
+    // record before returning a stale conflict; do not re-execute it.
+    if(s.calendarRevision!==r.expectedCalendar) {
+      return await this.prior(r.operationId,requestHash)||{status:'STALE_CALENDAR'};
+    }
     if(s.reservation) return {status:'ACTIVE_RESERVATION'};
     const c=validate(s.case), accepted=new Map();
     for(const d of c.drafts) if(d.authority==='ALLOW') {
@@ -135,7 +142,12 @@ export class Coordinator {
     const requestHash=hash(r),old=await this.prior(r.operationId,requestHash);
     if(old)return old;
     const s=await this.snapshot(r.caseId), res=s.reservation;
-    if(s.calendarRevision!==r.expectedCalendar)return {status:'STALE_CALENDAR'};
+    // A concurrent identical operation can commit between the initial
+    // prior lookup and this snapshot. Re-read the immutable operation
+    // record before returning a stale conflict; do not re-execute it.
+    if(s.calendarRevision!==r.expectedCalendar) {
+      return await this.prior(r.operationId,requestHash)||{status:'STALE_CALENDAR'};
+    }
     if(!res||res.reservation_id!==r.reservationId)return {status:'NOT_ACTIVE'};
     if(r.throughSlot<s.elapsedThrough)return {status:'INVALID_TIME_ADVANCE'};
     if(r.leaseToken!==res.lease_token)return {status:'STALE_FENCE'};

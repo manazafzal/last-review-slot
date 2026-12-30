@@ -1,0 +1,41 @@
+{
+  "scope": "Retrospective actual public software review metadata, synthetic workforce and hypothetical correction scheduling. Not actual Gerrit reviewer schedules or human acceptance outcomes.",
+  "snapshotSha256": "9eae5f5af66bd2c35d6399ba3529d869f8ad719006155d390b058459308c1f32",
+  "sourceRecords": 800,
+  "recordsUsed": 800,
+  "cases": 200,
+  "uniqueScenarioShapes": 199,
+  "pass": 193,
+  "fail": 7,
+  "statuses": {
+    "HOLD": 42,
+    "PARTIAL": 125,
+    "ADMIT_ALL": 26
+  },
+  "clippedPatchsetReworkProxies": 207,
+  "metadataPeriod": [
+    "2012-11-09 14:04:11.000000000",
+    "2024-12-30 07:05:53.000000000"
+  ]
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+193 !== 200
+
+    at file://repo/v3/tests/gerrit-campaign.mjs:86:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 193,
+  expected: 200,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

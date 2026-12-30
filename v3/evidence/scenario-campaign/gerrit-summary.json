@@ -1,0 +1,20 @@
+{
+  "scope": "Retrospective actual public software review metadata, synthetic workforce and hypothetical correction scheduling. Not actual Gerrit reviewer schedules or human acceptance outcomes.",
+  "snapshotSha256": "9eae5f5af66bd2c35d6399ba3529d869f8ad719006155d390b058459308c1f32",
+  "sourceRecords": 800,
+  "recordsUsed": 800,
+  "cases": 200,
+  "uniqueScenarioShapes": 199,
+  "pass": 200,
+  "fail": 0,
+  "statuses": {
+    "PARTIAL": 132,
+    "HOLD": 42,
+    "ADMIT_ALL": 26
+  },
+  "clippedPatchsetReworkProxies": 207,
+  "metadataPeriod": [
+    "2012-11-09 14:04:11.000000000",
+    "2024-12-30 07:05:53.000000000"
+  ]
+}

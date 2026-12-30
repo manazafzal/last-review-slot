@@ -1,0 +1,29 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> proofweave-v3-research@3.0.0 test
+> node --test tests/solver-oracle.test.mjs tests/signatures.test.mjs tests/public-api.test.mjs tests/stratified-oracle.test.mjs
+
+API_EVIDENCE {"fixture":"multi-review","admitted":["a","b","c"],"match":true,"caseHash":"060aaf195a4c07a0489d23e053e9a5c10ae0a3a656940d209e3b5ac9945186d8","receiptHash":"ff645b2b1beb1d153bf0d35a555c2946e8b5f1ba2d0c47d8633da0e342e1992f","computeMs":7.217}
+API_EVIDENCE {"fixture":"reviewer-absent","admitted":["a"],"match":true,"caseHash":"7c25264e7f3215ac8626185f621597ae2eba94bfe364fb69f955d7dfea1345dd","receiptHash":"3cea179a96f9cdafca330aa301b4a082b90a25beee5597ce8a1f444e247cfc16","computeMs":1.794}
+API_EVIDENCE {"fixture":"capacity-conflict","admitted":["a","b"],"match":true,"caseHash":"d7434fe25d7070d6ea0b47143e9110d02d0e9ea00f46b939384790f1345805d7","receiptHash":"57f3b55e9c23ca4f072da104c00ca4c8f8f8eed734d230527645e4eff0ea6a65","computeMs":3.497}
+✔ fixed read-only curated API recomputes exact stored fixture hashes and rejects malformed inputs (53.798354ms)
+✔ strict canonical UTF8 bytes, domain separation and byte alteration (13.569903ms)
+✔ key validity windows and trusted historical snapshot distinguish invalid-at-signing (2.909401ms)
+ORACLE_EVIDENCE {"seed":329076,"checked":1000,"admitted":602,"maxNodes":89,"scope":"Bounded synthetic cases; exact independent enumeration"}
+MULTI_EVIDENCE {"admitted":["a","b","c"],"absent":["a"],"branches":["clear","finance-change","cross-team-change","joint-change"]}
+✔ 1000 seeded finite cases matched independently enumerated exact robust subset (589.36565ms)
+✔ multi-reviewer independent exact oracle and tamper/absence controls (7.298809ms)
+STRATIFIED {"seed":329076,"count":672,"distinct":672,"stratum":{"1R-1D":56,"1R-2D":56,"1R-3D":56,"1R-4D":56,"2R-1D":56,"2R-2D":56,"2R-3D":56,"2R-4D":56,"3R-1D":56,"3R-2D":56,"3R-3D":56,"3R-4D":56},"counts":{"prior":211,"absences":191,"joint":316,"missingSkills":134},"admitted":337,"maxNodes":2191,"metamorphic":1257,"holdReasons":{"AUTHORITY_HOLD":279,"NO_FEASIBLE_INDIVIDUAL_PLAN":1001,"ROBUST_CAPACITY_CONTENTION":63},"latencyMs":{"min":0.07817599999998492,"p50":0.2852829999999358,"p95":0.9080079999999953,"max":5.317271999999946}}
+BOUNDARY {"admitted":["d0","d1","d2","d3"],"nodes":21,"exhausted":{"status":"HOLD","reason":"SEARCH_BUDGET","admitted":[],"scope":"Synthetic reviewer capacity; no real decisions or external actions"}}
+LEGACY_RED_COVERAGE {"2R-1D":554,"1R-2D":446}
+✔ all 12 shapes x 7 horizons x 8 world counts, independent ID oracle and invariants (1203.239853ms)
+✔ both tie breaks and accepted boundary, over-limit rejection, deterministic unknown (2.732049ms)
+✔ historical low-bit generator excludes 2R-2D; keep its exact red coverage (3.748249ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1556.136972

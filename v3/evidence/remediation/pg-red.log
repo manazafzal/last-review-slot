@@ -1,0 +1,121 @@
+✖ Actual PostgreSQL lifecycle, auth, rollback, race and append-only audit (646.839627ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 884.067417
+
+✖ failing tests:
+
+test at tests/postgres.test.mjs:62:1
+✖ Actual PostgreSQL lifecycle, auth, rollback, race and append-only audit (646.839627ms)
+  AssertionError [ERR_ASSERTION]: stable same-operation result across delayed snapshot
+  + actual - expected
+
+    {
+  +   status: 'STALE_CALENDAR'
+  -   algorithm: 'Ed25519',
+  -   issuedAt: 1798634030,
+  -   keyId: 'receipt-v3',
+  -   payload: {
+  -     admitted: [
+  -       'a'
+  -     ],
+  -     approvalExpires: 1798634090,
+  -     approvalHashes: [
+  -       '608cc9b062ee29f3ad44eff78d534fc67326bca3a882b7353417fadfd46b72e0'
+  -     ],
+  -     approvalKeys: [
+  -       '358938735ad1f36d647a84003877355415a1141d175a7458e24e32ca1e0af5a4'
+  -     ],
+  -     branches: {
+  -       clear: [
+  -         {
+  -           draft: 'a',
+  -           kind: 'REVIEW',
+  -           reviewer: 'alice',
+  -           slot: 0
+  -         }
+  -       ],
+  -       late: [
+  -         {
+  -           draft: 'a',
+  -           kind: 'REVIEW',
+  -           reviewer: 'alice',
+  -           slot: 0
+  -         },
+  -         {
+  -           draft: 'a',
+  -           kind: 'CORRECT',
+  -           reviewer: 'alice',
+  -           slot: 2
+  -         }
+  -       ]
+  -     },
+  -     calendarAfter: 3,
+  -     calendarBefore: 2,
+  -     caseId: 'fixture-a',
+  -     conflictHash: '1145aabfc4a22daaf65466affae8e52724b24d9515ab96b761483c22b98585d8',
+  -     effectiveInputHash: 'e9baab098ec6b33739749008c372c9a73a8fbcb03412f6860af00b3318dad8c4',
+  -     elapsedThrough: -1,
+  -     evidenceHash: 'e9baab098ec6b33739749008c372c9a73a8fbcb03412f6860af00b3318dad8c4',
+  -     fences: [
+  -       {
+  -         epoch: 2,
+  -         reviewer: 'alice',
+  -         slot: 0
+  -       },
+  -       {
+  -         epoch: 2,
+  -         reviewer: 'alice',
+  -         slot: 2
+  -       }
+  -     ],
+  -     held: [],
+  -     holds: [
+  -       {
+  -         reviewer: 'alice',
+  -         slot: 0
+  -       },
+  -       {
+  -         reviewer: 'alice',
+  -         slot: 2
+  -       }
+  -     ],
+  -     kind: 'RESERVED',
+  -     leaseExpires: 1798634090,
+  -     leaseToken: '5d54c2eb53ff32031ce127ae2e2367b94497591c41f7533589481ad305199414',
+  -     operationId: '7ff24043-c140-4e7d-8c49-0f23ac724b84',
+  -     planningDeadlineMs: 1798634032299,
+  -     policyVersion: 'proofweave-v3-policy-1',
+  -     previousEventHash: 'fb1225da85475208194ffd39f9a804523eec06cdf58dcce1f85ee4483c2c50d3',
+  -     receiptKeyId: 'receipt-v3',
+  -     receiptSnapshotVersion: 'receipt-registry-v3',
+  -     requestHash: '477a3cf10ac935555ef9df45c3ebea917ad6c47afb69e0b49f6df522eda7b63c',
+  -     reservationId: '7ff24043-c140-4e7d-8c49-0f23ac724b84',
+  -     reviewers: [
+  -       'alice'
+  -     ],
+  -     revision: 1,
+  -     rosterHash: '513e014249219dc19e5e52b179e38b61c15e879c1274db7b1c849ebf687741d1',
+  -     scope: 'Synthetic reviewer capacity; no real decisions or external actions'
+  -   },
+  -   payloadBytes: 'eyJhZG1pdHRlZCI6WyJhIl0sImFwcHJvdmFsRXhwaXJlcyI6MTc5ODYzNDA5MCwiYXBwcm92YWxIYXNoZXMiOlsiNjA4Y2M5YjA2MmVlMjlmM2FkNDRlZmY3OGQ1MzRmYzY3MzI2YmNhM2E4ODJiNzM1MzQxN2ZhZGZkNDZiNzJlMCJdLCJhcHByb3ZhbEtleXMiOlsiMzU4OTM4NzM1YWQxZjM2ZDY0N2E4NDAwMzg3NzM1NTQxNWExMTQxZDE3NWE3NDU4ZTI0ZTMyY2ExZTBhZjVhNCJdLCJicmFuY2hlcyI6eyJjbGVhciI6W3siZHJhZnQiOiJhIiwia2luZCI6IlJFVklFVyIsInJldmlld2VyIjoiYWxpY2UiLCJzbG90IjowfV0sImxhdGUiOlt7ImRyYWZ0IjoiYSIsImtpbmQiOiJSRVZJRVciLCJyZXZpZXdlciI6ImFsaWNlIiwic2xvdCI6MH0seyJkcmFmdCI6ImEiLCJraW5kIjoiQ09SUkVDVCIsInJldmlld2VyIjoiYWxpY2UiLCJzbG90IjoyfV19LCJjYWxlbmRhckFmdGVyIjozLCJjYWxlbmRhckJlZm9yZSI6MiwiY2FzZUlkIjoiZml4dHVyZS1hIiwiY29uZmxpY3RIYXNoIjoiMTE0NWFhYmZjNGEyMmRhYWY2NTQ2NmFmZmFlOGU1MjcyNGIyNGQ5NTE1YWI5NmI3NjE0ODNjMjJiOTg1ODVkOCIsImVmZmVjdGl2ZUlucHV0SGFzaCI6ImU5YmFhYjA5OGVjNmIzMzczOTc0OTAwOGMzNzJjOWE3M2E4ZmJjYjAzNDEyZjY4NjBhZjAwYjMzMThkYWQ4YzQiLCJlbGFwc2VkVGhyb3VnaCI6LTEsImV2aWRlbmNlSGFzaCI6ImU5YmFhYjA5OGVjNmIzMzczOTc0OTAwOGMzNzJjOWE3M2E4ZmJjYjAzNDEyZjY4NjBhZjAwYjMzMThkYWQ4YzQiLCJmZW5jZXMiOlt7ImVwb2NoIjoyLCJyZXZpZXdlciI6ImFsaWNlIiwic2xvdCI6MH0seyJlcG9jaCI6MiwicmV2aWV3ZXIiOiJhbGljZSIsInNsb3QiOjJ9XSwiaGVsZCI6W10sImhvbGRzIjpbeyJyZXZpZXdlciI6ImFsaWNlIiwic2xvdCI6MH0seyJyZXZpZXdlciI6ImFsaWNlIiwic2xvdCI6Mn1dLCJraW5kIjoiUkVTRVJWRUQiLCJsZWFzZUV4cGlyZXMiOjE3OTg2MzQwOTAsImxlYXNlVG9rZW4iOiI1ZDU0YzJlYjUzZmYzMjAzMWNlMTI3YWUyZTIzNjdiOTQ0OTc1OTFjNDFmNzUzMzU4OTQ4MWFkMzA1MTk5NDE0Iiwib3BlcmF0aW9uSWQiOiI3ZmYyNDA0My1jMTQwLTRlN2QtOGM0OS0wZjIzYWM3MjRiODQiLCJwbGFubmluZ0RlYWRsaW5lTXMiOjE3OTg2MzQwMzIyOTksInBvbGljeVZlcnNpb24iOiJwcm9vZndlYXZlLXYzLXBvbGljeS0xIiwicHJldmlvdXNFdmVudEhhc2giOiJmYjEyMjVkYTg1NDc1MjA4MTk0ZmZkMzlmOWE4MDQ1MjNlZWMwNmNkZjU4ZGNjZTFmODVlZTQ0ODNjMmM1MGQzIiwicmVjZWlwdEtleUlkIjoicmVjZWlwdC12MyIsInJlY2VpcHRTbmFwc2hvdFZlcnNpb24iOiJyZWNlaXB0LXJlZ2lzdHJ5LXYzIiwicmVxdWVzdEhhc2giOiI0NzdhM2NmMTBhYzkzNTU1NWVmOWRmNDVjM2ViZWE5MTdhZDZjNDdhZmI2OWUwYjQ5ZjZkZjUyMmVkYTdiNjNjIiwicmVzZXJ2YXRpb25JZCI6IjdmZjI0MDQzLWMxNDAtNGU3ZC04YzQ5LTBmMjNhYzcyNGI4NCIsInJldmlld2VycyI6WyJhbGljZSJdLCJyZXZpc2lvbiI6MSwicm9zdGVySGFzaCI6IjUxM2UwMTQyNDkyMTlkYzE5ZTVlNTJiMTc5ZTM4YjYxYzE1ZTg3OWMxMjc0ZGI3YjFjODQ5ZWJmNjg3NzQxZDEiLCJzY29wZSI6IlN5bnRoZXRpYyByZXZpZXdlciBjYXBhY2l0eTsgbm8gcmVhbCBkZWNpc2lvbnMgb3IgZXh0ZXJuYWwgYWN0aW9ucyJ9',
+  -   signature: '23bpiKCFpTdeT2ohS9-N_8HCj98Y78vKosjqPpiCDDEDckePWQZmFaga7RGDDyX15icC0iXPhPEQDv175shUBw',
+  -   snapshotVersion: 'receipt-registry-v3'
+    }
+
+      at TestContext.<anonymous> (file://[local-workspace]/manaz-remediation/proofweave-work/v3/tests/postgres.test.mjs:137:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { status: 'STALE_CALENDAR' },
+    expected: { keyId: 'receipt-v3', payload: { held: [], kind: 'RESERVED', holds: [Array], scope: 'Synthetic reviewer capacity; no real decisions or external actions', caseId: 'fixture-a', fences: [Array], admitted: [Array], branches: [Object], revision: 1, reviewers: [Array], leaseToken: '5d54c2eb53ff32031ce127ae2e2367b94497591c41f7533589481ad305199414', rosterHash: '513e014249219dc19e5e52b179e38b61c15e879c1274db7b1c849ebf687741d1', operationId: '7ff24043-c140-4e7d-8c49-0f23ac724b84', requestHash: '477a3cf10ac935555ef9df45c3ebea917ad6c47afb69e0b49f6df522eda7b63c', approvalKeys: [Array], conflictHash: '1145aabfc4a22daaf65466affae8e52724b24d9515ab96b761483c22b98585d8', evidenceHash: 'e9baab098ec6b33739749008c372c9a73a8fbcb03412f6860af00b3318dad8c4', leaseExpires: 1798634090, receiptKeyId: 'receipt-v3', calendarAfter: 3, policyVersion: 'proofweave-v3-policy-1', reservationId: '7ff24043-c140-4e7d-8c49-0f23ac724b84', approvalHashes: [Array], calendarBefore: 2, elapsedThrough: -1, approvalExpires: 1798634090, previousEventHash: 'fb1225da85475208194ffd39f9a804523eec06cdf58dcce1f85ee4483c2c50d3', effectiveInputHash: 'e9baab098ec6b33739749008c372c9a73a8fbcb03412f6860af00b3318dad8c4', planningDeadlineMs: 1798634032299, receiptSnapshotVersion: 'receipt-registry-v3' }, issuedAt: 1798634030, algorithm: 'Ed25519', signature: '23bpiKCFpTdeT2ohS9-N_8HCj98Y78vKosjqPpiCDDEDckePWQZmFaga7RGDDyX15icC0iXPhPEQDv175shUBw', payloadBytes: 'eyJhZG1pdHRlZCI6WyJhIl0sImFwcHJvdmFsRXhwaXJlcyI6MTc5ODYzNDA5MCwiYXBwcm92YWxIYXNoZXMiOlsiNjA4Y2M5YjA2MmVlMjlmM2FkNDRlZmY3OGQ1MzRmYzY3MzI2YmNhM2E4ODJiNzM1MzQxN2ZhZGZkNDZiNzJlMCJdLCJhcHByb3ZhbEtleXMiOlsiMzU4OTM4NzM1YWQxZjM2ZDY0N2E4NDAwMzg3NzM1NTQxNWExMTQxZDE3NWE3NDU4ZTI0ZTMyY2ExZTBhZjVhNCJdLCJicmFuY2hlcyI6eyJjbGVhciI6W3siZHJhZnQiOiJhIiwia2luZCI6IlJFVklFVyIsInJldmlld2VyIjoiYWxpY2UiLCJzbG90IjowfV0sImxhdGUiOlt7ImRyYWZ0IjoiYSIsImtpbmQiOiJSRVZJRVciLCJyZXZpZXdlciI6ImFsaWNlIiwic2xvdCI6MH0seyJkcmFmdCI6ImEiLCJraW5kIjoiQ09SUkVDVCIsInJldmlld2VyIjoiYWxpY2UiLCJzbG90IjoyfV19LCJjYWxlbmRhckFmdGVyIjozLCJjYWxlbmRhckJlZm9yZSI6MiwiY2FzZUlkIjoiZml4dHVyZS1hIiwiY29uZmxpY3RIYXNoIjoiMTE0NWFhYmZjNGEyMmRhYWY2NTQ2NmFmZmFlOGU1MjcyNGIyNGQ5NTE1YWI5NmI3NjE0ODNjMjJiOTg1ODVkOCIsImVmZmVjdGl2ZUlucHV0SGFzaCI6ImU5YmFhYjA5OGVjNmIzMzczOTc0OTAwOGMzNzJjOWE3M2E4ZmJjYjAzNDEyZjY4NjBhZjAwYjMzMThkYWQ4YzQiLCJlbGFwc2VkVGhyb3VnaCI6LTEsImV2aWRlbmNlSGFzaCI6ImU5YmFhYjA5OGVjNmIzMzczOTc0OTAwOGMzNzJjOWE3M2E4ZmJjYjAzNDEyZjY4NjBhZjAwYjMzMThkYWQ4YzQiLCJmZW5jZXMiOlt7ImVwb2NoIjoyLCJyZXZpZXdlciI6ImFsaWNlIiwic2xvdCI6MH0seyJlcG9jaCI6MiwicmV2aWV3ZXIiOiJhbGljZSIsInNsb3QiOjJ9XSwiaGVsZCI6W10sImhvbGRzIjpbeyJyZXZpZXdlciI6ImFsaWNlIiwic2xvdCI6MH0seyJyZXZpZXdlciI6ImFsaWNlIiwic2xvdCI6Mn1dLCJraW5kIjoiUkVTRVJWRUQiLCJsZWFzZUV4cGlyZXMiOjE3OTg2MzQwOTAsImxlYXNlVG9rZW4iOiI1ZDU0YzJlYjUzZmYzMjAzMWNlMTI3YWUyZTIzNjdiOTQ0OTc1OTFjNDFmNzUzMzU4OTQ4MWFkMzA1MTk5NDE0Iiwib3BlcmF0aW9uSWQiOiI3ZmYyNDA0My1jMTQwLTRlN2QtOGM0OS0wZjIzYWM3MjRiODQiLCJwbGFubmluZ0RlYWRsaW5lTXMiOjE3OTg2MzQwMzIyOTksInBvbGljeVZlcnNpb24iOiJwcm9vZndlYXZlLXYzLXBvbGljeS0xIiwicHJldmlvdXNFdmVudEhhc2giOiJmYjEyMjVkYTg1NDc1MjA4MTk0ZmZkMzlmOWE4MDQ1MjNlZWMwNmNkZjU4ZGNjZTFmODVlZTQ0ODNjMmM1MGQzIiwicmVjZWlwdEtleUlkIjoicmVjZWlwdC12MyIsInJlY2VpcHRTbmFwc2hvdFZlcnNpb24iOiJyZWNlaXB0LXJlZ2lzdHJ5LXYzIiwicmVxdWVzdEhhc2giOiI0NzdhM2NmMTBhYzkzNTU1NWVmOWRmNDVjM2ViZWE5MTdhZDZjNDdhZmI2OWUwYjQ5ZjZkZjUyMmVkYTdiNjNjIiwicmVzZXJ2YXRpb25JZCI6IjdmZjI0MDQzLWMxNDAtNGU3ZC04YzQ5LTBmMjNhYzcyNGI4NCIsInJldmlld2VycyI6WyJhbGljZSJdLCJyZXZpc2lvbiI6MSwicm9zdGVySGFzaCI6IjUxM2UwMTQyNDkyMTlkYzE5ZTVlNTJiMTc5ZTM4YjYxYzE1ZTg3OWMxMjc0ZGI3YjFjODQ5ZWJmNjg3NzQxZDEiLCJzY29wZSI6IlN5bnRoZXRpYyByZXZpZXdlciBjYXBhY2l0eTsgbm8gcmVhbCBkZWNpc2lvbnMgb3IgZXh0ZXJuYWwgYWN0aW9ucyJ9', snapshotVersion: 'receipt-registry-v3' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
