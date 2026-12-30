@@ -1,0 +1,53 @@
+{
+  "source": "Wikimedia Gerrit public MediaWiki core change metadata",
+  "documentation": [
+    "https://www.mediawiki.org/wiki/Gerrit",
+    "https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html"
+  ],
+  "retrieved_utc": "2026-12-30T18:19:24.644089+00:00",
+  "queries": [
+    {
+      "url": "https://gerrit.wikimedia.org/r/changes/?q=project%3Amediawiki%2Fcore+status%3Amerged+after%3A2023-01-01+before%3A2023-12-31&n=100&S=0&o=ALL_REVISIONS",
+      "count": 100,
+      "response_sha256": "3eda461ec04afcac0a23efd444cea7c48a74dcc3eecd826dcdef067836ec4a06"
+    },
+    {
+      "url": "https://gerrit.wikimedia.org/r/changes/?q=project%3Amediawiki%2Fcore+status%3Amerged+after%3A2023-01-01+before%3A2023-12-31&n=100&S=100&o=ALL_REVISIONS",
+      "count": 100,
+      "response_sha256": "07537dfa5b425e8be7d14cf12c38ba2fe01221023c7904df8b78ec325746ea62"
+    },
+    {
+      "url": "https://gerrit.wikimedia.org/r/changes/?q=project%3Amediawiki%2Fcore+status%3Aabandoned+after%3A2023-01-01+before%3A2023-12-31&n=100&S=0&o=ALL_REVISIONS",
+      "count": 100,
+      "response_sha256": "f62a0186405d08566284d678d14fdaf1d882ea9e3d3d52754ddcc0e400b51b11"
+    },
+    {
+      "url": "https://gerrit.wikimedia.org/r/changes/?q=project%3Amediawiki%2Fcore+status%3Aabandoned+after%3A2023-01-01+before%3A2023-12-31&n=100&S=100&o=ALL_REVISIONS",
+      "count": 100,
+      "response_sha256": "43ec4ae128f47a863d551d157a259d661cb66369d317de910b54abea55e7d05d"
+    },
+    {
+      "url": "https://gerrit.wikimedia.org/r/changes/?q=project%3Amediawiki%2Fcore+status%3Amerged+after%3A2024-01-01+before%3A2024-12-31&n=100&S=0&o=ALL_REVISIONS",
+      "count": 100,
+      "response_sha256": "fd58776c5537a2053cd044a7277bf860a0a66aa4af4aa08cb05b8c5c522ce4e2"
+    },
+    {
+      "url": "https://gerrit.wikimedia.org/r/changes/?q=project%3Amediawiki%2Fcore+status%3Amerged+after%3A2024-01-01+before%3A2024-12-31&n=100&S=100&o=ALL_REVISIONS",
+      "count": 100,
+      "response_sha256": "ea03515a601e1f9b63731f6113930cc0cbd610226e89f003dd5476608b9912be"
+    },
+    {
+      "url": "https://gerrit.wikimedia.org/r/changes/?q=project%3Amediawiki%2Fcore+status%3Aabandoned+after%3A2024-01-01+before%3A2024-12-31&n=100&S=0&o=ALL_REVISIONS",
+      "count": 100,
+      "response_sha256": "c7834709dbe6cd32447a7ee4ee39fe59aca89757ebe9aa6c92873e64f2d88c7c"
+    },
+    {
+      "url": "https://gerrit.wikimedia.org/r/changes/?q=project%3Amediawiki%2Fcore+status%3Aabandoned+after%3A2024-01-01+before%3A2024-12-31&n=100&S=100&o=ALL_REVISIONS",
+      "count": 100,
+      "response_sha256": "eda65347f3e90b9bebeb9b60af4dd46f738b237867d5140a6746f7b711ccb887"
+    }
+  ],
+  "rows": 800,
+  "snapshot_sha256": "9eae5f5af66bd2c35d6399ba3529d869f8ad719006155d390b058459308c1f32",
+  "privacy": "Public change IDs, status, dates, change volume and patchset timestamps only. No author/reviewer identities, comments, subject lines or file contents retained."
+}

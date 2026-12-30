@@ -1,0 +1,45 @@
+{
+  "seed": 2586572061,
+  "scope": "generated synthetic workload tests; no actual human or field observations",
+  "requested": 1200,
+  "cases": 1200,
+  "pass": 1200,
+  "fail": 0,
+  "status": {
+    "PARTIAL": 599,
+    "HOLD": 418,
+    "ADMIT_ALL": 183
+  },
+  "dimensions": {
+    "priorCommitment": 150,
+    "absentReviewer": 105,
+    "heldAuthority": 379,
+    "multipleDrafts": 1035,
+    "specialistHandoff": 1088,
+    "correlatedRework": 684,
+    "doubleCorrection": 873,
+    "lateSignal": 355
+  },
+  "families": {
+    "urgent-finance": 100,
+    "sick-specialist": 100,
+    "approval-pending": 100,
+    "prior-commitments": 100,
+    "shared-reviewer": 100,
+    "late-legal-handoff": 100,
+    "two-correction": 100,
+    "correlated-rework": 100,
+    "late-information": 100,
+    "priority-triage": 100,
+    "windowed-shifts": 100,
+    "revision-workload": 100
+  },
+  "metamorphic": 1200,
+  "edgeParityChecks": 1200,
+  "uniqueScenarioShapes": 1200,
+  "latencyMs": {
+    "p50": 0.148,
+    "p95": 0.444,
+    "max": 4.055
+  }
+}

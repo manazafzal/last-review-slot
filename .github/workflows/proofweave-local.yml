@@ -1,0 +1,44 @@
+name: ProofWeave disposable verification
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verification:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: [16, 17]
+    defaults:
+      run:
+        working-directory: v3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: v3/package-lock.json
+      - name: Install local runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-${{ matrix.postgres }}
+          /usr/lib/postgresql/${{ matrix.postgres }}/bin/postgres --version
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --version
+          python3 --version
+      - name: Syntax and bounded local tests
+        run: |
+          for file in engine/*.mjs tests/*.mjs; do node --check "$file"; done
+          npm test
+          PROOFWEAVE_CAMPAIGN_OUTPUT="$RUNNER_TEMP/proofweave-scenarios" npm run test:campaign
+          sha256sum -c SHA256SUMS
+          PG_BIN_DIR=/usr/lib/postgresql/${{ matrix.postgres }}/bin \
+          PG_SHARE_DIR=/usr/share/postgresql/${{ matrix.postgres }} npm run test:postgres
+          git diff --exit-code
+      - name: Browser workflow regression
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+          CHROMIUM="$(python3 -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          python3 tests/hosted-browser-workflow.py "$CHROMIUM"

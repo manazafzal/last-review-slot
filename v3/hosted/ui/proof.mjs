@@ -33,13 +33,18 @@ async function verify(d){
  return true;
 }
 let latest=0;
+selector.addEventListener('change',()=>{
+ latest++;button.disabled=false;detail.textContent='';
+ status.textContent='Case changed. Run server verification again.';
+});
 button.addEventListener('click',async()=>{
- const version=++latest;button.disabled=true;status.textContent='Contacting the live PostgreSQL staging service…';detail.textContent='';
+ const version=++latest,selected=selector.value;button.disabled=true;status.textContent='Contacting the live PostgreSQL staging service…';detail.textContent='';
  try{
- const r=await fetch('https://cqxtkeflcmydwdtkkjwh.supabase.co/functions/v1/portfolio-v3/proof?fixture='+encodeURIComponent(selector.value),{cache:'no-store',signal:AbortSignal.timeout(20000),headers:{apikey:"__PUBLIC_ANON_KEY__",Authorization:'Bearer '+"__PUBLIC_ANON_KEY__",Accept:'application/json'}});
+ const r=await fetch('https://cqxtkeflcmydwdtkkjwh.supabase.co/functions/v1/portfolio-v3/proof?fixture='+encodeURIComponent(selected),{cache:'no-store',signal:AbortSignal.timeout(20000),headers:{apikey:"__PUBLIC_ANON_KEY__",Authorization:'Bearer '+"__PUBLIC_ANON_KEY__",Accept:'application/json'}});
  if(!r.ok)throw Error('Server returned '+r.status);
  const d=await r.json();if(version!==latest)return;
- await verify(d);
+ if(d.fixture!==selected||d.storedReceipt?.payload?.fixtureId!==selected)throw Error('Selected case mismatch');
+ await verify(d);if(version!==latest)return;
  const admitted=d.serverResult.admitted??[],held=d.serverResult.held??[];
  status.textContent='VERIFIED LIVE SERVER COMPUTE · '+admitted.length+'/'+(admitted.length+held.length)+' drafts staged · pinned Ed25519 fixture verified in this browser.';
  detail.textContent=JSON.stringify({fixture:d.fixture,computeMs:d.computeMs,caseHash:d.caseHash,resultHash:d.computedResultHash,admitted,held,branches:d.serverResult.branches,storedReceipt:d.storedReceipt},null,2);

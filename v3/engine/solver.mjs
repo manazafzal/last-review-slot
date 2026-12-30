@@ -21,7 +21,9 @@ export function canonical(x) {
     return JSON.stringify(x);
   }
   if(Array.isArray(x)) {
-    if(Object.keys(x).length!==x.length)fail('Sparse or noncanonical array');
+    const entries=Object.keys(x);
+    if(entries.length!==x.length||Reflect.ownKeys(x).length!==x.length+1||
+      entries.some((name,index)=>name!==String(index)))fail('Sparse or noncanonical array');
     return '[' + x.map(canonical).join(',') + ']';
   }
   if(x && typeof x==='object' && (Object.getPrototypeOf(x)===Object.prototype||Object.getPrototypeOf(x)===null)) {
@@ -90,6 +92,19 @@ function action(draft,kind,cell) {
 }
 function prefixSearch(c,selected,budget) {
   const all = cells(c), pre = all.filter(x=>x.slot<c.notice), post = all.filter(x=>x.slot>=c.notice);
+  // A four-draft case creates the largest subset search. Necessary capacity
+  // bounds discard impossible subsets before branching; these cannot discard
+  // a feasible plan. Keep the frozen three-draft curated trace unchanged.
+  if(c.drafts.length===4) for(const w of c.worlds) {
+    const demand=selected.reduce((n,d)=>n+(w.corrections[d.id]||0),0);
+    if(demand>post.length||demand+selected.length>all.length)return null;
+    const correctionSkills=new Set(selected.map(d=>d.correctionSkill));
+    for(const skill of correctionSkills) {
+      const required=selected.filter(d=>d.correctionSkill===skill)
+        .reduce((n,d)=>n+(w.corrections[d.id]||0),0);
+      if(required>post.filter(cell=>cell.skills.includes(skill)).length)return null;
+    }
+  }
   const done = new Map(); const prefix=[]; const chosen = [...selected].sort((a,b)=>order(a.id,b.id));
   // Post-reveal search fills cells chronologically. Requirements are per-world; no speculative repairs.
   const branch = (w) => {
@@ -163,19 +178,37 @@ function unionOf(branches) {
 // Independent policy validator used prior to reservation. Does not assume solver correctness.
 export function verify(c0,result) {
   const c=validate(c0), errors=[];
-  const selected=new Set(result.admitted||[]);
+  if(!result||typeof result!=='object'||!Array.isArray(result.admitted)) {
+    return {ok:false,errors:['Invalid plan']};
+  }
+  if(result.caseId!==c.caseId||result.revision!==c.revision||result.inputHash!==hash(c)) {
+    errors.push('Plan does not match current case evidence');
+  }
+  try { canonical(result); }
+  catch { return {ok:false,errors:[...errors,'Noncanonical plan']}; }
+  if(!Array.isArray(result.holds))return {ok:false,errors:[...errors,'Missing reservation union']};
+  const selected=new Set(result.admitted);
+  const expectedStatus=selected.size===c.drafts.length?'ADMIT_ALL':selected.size?'PARTIAL':'HOLD';
+  if(result.status!==expectedStatus)errors.push('Admission status mismatch');
+  const rejected=c.drafts.filter(d=>!selected.has(d.id));
+  const held=result.held;
+  if(!Array.isArray(held)||held.length!==rejected.length||rejected.some(d=>
+    held.filter(h=>h?.draft===d.id).length!==1))errors.push('Held draft list mismatch');
   if(!Array.isArray(result.admitted)||selected.size!==result.admitted.length) errors.push('Bad admission list');
   if([...selected].some(x=>!c.drafts.some(d=>d.id===x&&d.authority==='ALLOW'))) errors.push('No authority');
   const roster=new Map(c.reviewers.map(r=>[r.id,r]));
   const old=new Set(c.reserved.map(x=>key(x.reviewer,x.slot)));
   const worldIds=c.worlds.map(w=>w.id).sort();
-  if(!result.branches||Object.keys(result.branches).sort().join('|')!==worldIds.join('|')) {
+  if(!result.branches||typeof result.branches!=='object'||Array.isArray(result.branches)||
+    Object.keys(result.branches).sort().join('|')!==worldIds.join('|')) {
     return {ok:false,errors:[...errors,'Missing or additional correction worlds']};
   }
   let common;
   for(const w of c.worlds) {
     const events=result.branches[w.id];
-    if(!Array.isArray(events)) return {ok:false,errors:[...errors,'Bad branch']};
+    if(!Array.isArray(events)||events.some(a=>!exactKeys(a,['draft','kind','reviewer','slot'])||
+      !validId(a.draft)||!validId(a.reviewer)||!integer(a.slot,0,c.horizon-1)||
+      !['REVIEW','CORRECT'].includes(a.kind)))return {ok:false,errors:[...errors,'Bad branch']};
     const uses=new Set(), base=new Map(), corrections=new Map();
     const sorted=[...events].sort(cmpSlot);
     if(canonical(events)!==canonical(sorted)) errors.push('Nonchronological branch');

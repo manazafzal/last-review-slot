@@ -1,0 +1,54 @@
+✖ damaged exported plans return structured non-verification instead of throwing (2.321452ms)
+✖ unreadable database registry returns controlled 503 instead of rejecting HTTP handler (2.457553ms)
+✖ canonical dense array contract rejects a missing position with stray array properties (0.603826ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.693121
+
+✖ failing tests:
+
+test at tests/scenario-regressions.test.mjs:8:1
+✖ damaged exported plans return structured non-verification instead of throwing (2.321452ms)
+  TypeError [Error]: Cannot read properties of null (reading 'slot')
+      at cmpSlot (file://repo/v3/engine/solver.mjs:82:28)
+      at Array.sort (<anonymous>)
+      at verify (file://repo/v3/engine/solver.mjs:192:30)
+      at TestContext.<anonymous> (file://repo/v3/tests/scenario-regressions.test.mjs:15:19)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at tests/scenario-regressions.test.mjs:20:1
+✖ unreadable database registry returns controlled 503 instead of rejecting HTTP handler (2.457553ms)
+  TypeError [Error]: Noncanonical string
+      at fail (file://repo/v3/supabase/functions/proofweave-v3/solver.mjs:6:29)
+      at canonical (file://repo/v3/supabase/functions/proofweave-v3/solver.mjs:20:34)
+      at Array.map (<anonymous>)
+      at canonical (file://repo/v3/supabase/functions/proofweave-v3/solver.mjs:25:20)
+      at handle (file://repo/v3/supabase/functions/proofweave-v3/handler.mjs:37:44)
+      at async TestContext.<anonymous> (file://repo/v3/tests/scenario-regressions.test.mjs:24:19)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+
+test at tests/scenario-regressions.test.mjs:29:1
+✖ canonical dense array contract rejects a missing position with stray array properties (0.603826ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (TypeError).
+      at TestContext.<anonymous> (file://repo/v3/tests/scenario-regressions.test.mjs:32:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }

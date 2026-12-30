@@ -1,0 +1,25 @@
+{
+  "published_generator": {
+    "shapes": {
+      "2R-1D": 554,
+      "1R-2D": 446
+    },
+    "identical_worlds_per_case_count": 306
+  },
+  "new_synthetic_test": {
+    "seed": 20261230,
+    "cases": 1000,
+    "reviewers": 2,
+    "drafts": 2,
+    "worlds": 2,
+    "cases_with_prior_reservation": 406,
+    "expected_by_count": {
+      "0": 199,
+      "1": 414,
+      "2": 387
+    },
+    "admitted_set_mismatches": 0,
+    "first_mismatch_indices": [],
+    "scope": "Compares selected draft IDs only. Does not validate actual reviewer behaviour or operational scale."
+  }
+}

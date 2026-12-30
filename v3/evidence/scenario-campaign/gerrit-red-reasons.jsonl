@@ -1,0 +1,7 @@
+{"id":"gerrit-0","expected":["a","b","c"],"actual":{"status":"HOLD","reason":"SEARCH_BUDGET","admitted":[],"scope":"Synthetic reviewer capacity; no real decisions or external actions"}}
+{"id":"gerrit-16","expected":["a","b","c"],"actual":{"status":"HOLD","reason":"SEARCH_BUDGET","admitted":[],"scope":"Synthetic reviewer capacity; no real decisions or external actions"}}
+{"id":"gerrit-20","expected":["a","b","c"],"actual":{"status":"HOLD","reason":"SEARCH_BUDGET","admitted":[],"scope":"Synthetic reviewer capacity; no real decisions or external actions"}}
+{"id":"gerrit-24","expected":["a","b","c"],"actual":{"status":"HOLD","reason":"SEARCH_BUDGET","admitted":[],"scope":"Synthetic reviewer capacity; no real decisions or external actions"}}
+{"id":"gerrit-28","expected":["a","b","c"],"actual":{"status":"HOLD","reason":"SEARCH_BUDGET","admitted":[],"scope":"Synthetic reviewer capacity; no real decisions or external actions"}}
+{"id":"gerrit-56","expected":["a","b","c"],"actual":{"status":"HOLD","reason":"SEARCH_BUDGET","admitted":[],"scope":"Synthetic reviewer capacity; no real decisions or external actions"}}
+{"id":"gerrit-60","expected":["a","b","d"],"actual":{"status":"HOLD","reason":"SEARCH_BUDGET","admitted":[],"scope":"Synthetic reviewer capacity; no real decisions or external actions"}}
