@@ -1,7 +1,9 @@
-# The Last Review Slot
-## AI Decision Recovery & Correction Planner
+# ProofWeave
+## Integrated AI Decision Assurance · Decision Recovery & Correction Planner
 
-This local continuation implements a single synthetic source-to-decision pipeline using a read-only snapshot of the published five-study code plus separately implemented invoice-specific adapters. It is not a claim that the previous private Codex Task 04 files were recovered. Those links remained unavailable; no existing repository, website or CV has been modified. There are no customer records, model calls, network service, real invoices, payments or external actions.
+ProofWeave connects five independent studies into a bounded decision-recovery workflow. The interactive research application is available at [manazafzal.com.au/experiment/](https://manazafzal.com.au/experiment/). The repository URL retains the original working name, Last Review Slot.
+
+This local continuation implements a single synthetic source-to-decision pipeline using a read-only snapshot of the published five-study code plus separately implemented invoice-specific adapters. It is not a claim that the previous private Codex Task 04 files were recovered. Those links remained unavailable; the original five study repositories and CV are preserved. The public portfolio now links to the independent research application. There are no customer records, model calls, network service, real invoices, payments or external actions.
 
 ### Architecture
 
@@ -37,7 +39,7 @@ node --test native-source/tests/experiments.test.mjs native-source/tests/portfol
 
 ### Limits and release criteria
 
-The reference model is one reviewer, up to three drafts, four unit-time slots, explicit complete worlds and synthetic reliable signal. No claim of operational staffing performance or global novelty. No hosted tenant IAM, distributed concurrency, durable external effects, general solver, independent field pilot, actual model extraction on invoices or real customer validation. Hash chains detect modification but are not independently signed receipts. A larger solver and preregistered workload from consented, de-identified operational data are necessary before any scaling or field claims. The publication-ready website experience should expose simulation labels, each project source path, evidence and status without altering the approved current design. No deployment performed.
+The reference model is one reviewer, up to three drafts, four unit-time slots, explicit complete worlds and synthetic reliable signal. No claim of operational staffing performance or global novelty. No hosted tenant IAM, distributed concurrency, durable external effects, general solver, independent field pilot, actual model extraction on invoices or real customer validation. Hash chains detect modification but are not independently signed receipts. A larger solver and preregistered workload from consented, de-identified operational data are necessary before any scaling or field claims. The public browser application is a static, deterministic research workbench; the transactional Python/SQLite integration remains local and is not deployed as a production service.
 
 ### Browser application
 `web-experiment/` is a separate interactive client-side implementation of the finite scheduling model, not the transactional Python service. It runs the algorithm and verifies every declared branch in the browser; no personal data or external actions. `node --test web-experiment/test.mjs` runs seven tests and reproduces the Python grid counts. Served on a static HTTP origin, open `web-experiment/index.html`. The raw paired traces and integrated pipeline traces are regenerated locally by the test commands; compact summary files are preserved here to avoid duplicating multi-megabyte generated output.
