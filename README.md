@@ -1,6 +1,9 @@
 # ProofWeave
 
-**[1,400-case operator scenario assurance and public workload evidence](v3/evidence/scenario-campaign/REPORT.md)**
+How can a team reserve limited human-review capacity for AI-assisted work without double-booking reviewers or releasing drafts that still need correction?
+
+**1,400 recorded scenarios** — [automated operator-style verification and public workload evidence](v3/evidence/scenario-campaign/REPORT.md). ProofWeave is one of the six featured systems in the wider portfolio; the repository slug is `last-review-slot`, retained so existing links keep working.
+
 ## Reviewer-capacity assurance · bounded corrective scheduling
 
 **Current implementation: [ProofWeave v3](v3/README.md)**. The v3 system models independent reviewer capacity and uncertain correction obligations. It uses a real disposable PostgreSQL-tested fenced reservation lifecycle, signed approvals, transactional outbox and exact seeded scheduling oracle. [Local evidence](v3/evidence/) · [Public workbench](https://manazafzal.com.au/experiment/).
