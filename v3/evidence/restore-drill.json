@@ -1,0 +1,15 @@
+{
+  "recordedUtc": "2026-12-31T17:26:00Z",
+  "baseRevision": "6c3d0ef86d78a12a9720a6991a22a7d4f760f2d3",
+  "command": "bash tests/run-restore.sh",
+  "status": "PASS",
+  "postgres": "PostgreSQL 17.12 (Debian 17.12-0+deb13u1)",
+  "tablesCompared": 11,
+  "signedEventsVerified": 2,
+  "reservations": 1,
+  "activeSlots": 0,
+  "backupBytes": 59554,
+  "observedBackupRestoreMs": 83.195,
+  "restoredCoordinatorRead": "PASS",
+  "scope": "One disposable native PostgreSQL cluster, synthetic reserve/cancel, logical backup/restore; not hosted disaster recovery or an SLA."
+}
