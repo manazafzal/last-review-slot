@@ -52,3 +52,25 @@ Completed decisions are deterministic for the same input, traversal and search-n
 ### Opt-in bounded correction tail capacity
 
 The local trusted intake helper `engine/tail-capacity.mjs` can compile an explicit joint upper-bound correction world before immutable case registration and approval. It uses the existing exact branch verifier and fenced reservation union rather than a probabilistic heuristic. Missing or unsupported bounds withhold computation, and existing signed public fixtures remain unchanged. See [the control contract, eight named tests and evidence](evidence/control-uplift/TAIL-CAPACITY.md).
+
+### Local logical recovery drill
+
+With local PostgreSQL binaries and their share directory configured using
+PG_BIN_DIR and PG_SHARE_DIR, run:
+
+    npm ci
+    bash tests/run-restore.sh
+
+The test creates a fresh disposable loopback PostgreSQL cluster. It signs a
+synthetic reservation and cancellation through the normal Coordinator,
+compares all eleven tables before and after a pg_dump/pg_restore into a new
+database, re-verifies every signed event against the retained ephemeral
+public key and reconstructs the projection, and reads the restored state
+through the normal operator Coordinator. The backup and temporary databases
+are destroyed afterwards. No hosted service, real reviewer, customer
+data, production key, or actual external action is involved.
+
+The measured sample is recorded in evidence/restore-drill.json. Backup size
+and timing vary by runtime. This verifies logical recovery of a synthetic
+workflow within one disposable cluster, not cross-host failover, hosted
+backup scheduling, capacity under load or a recovery SLA.
