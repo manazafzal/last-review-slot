@@ -12,6 +12,8 @@ The public free staging endpoint recomputes three signed, synthetic scenarios fr
 
 [Complete portfolio index: six featured systems and eight supporting studies](https://github.com/manazafzal/frontier-enterprise-ai/blob/main/PORTFOLIO.md)
 
+[Enterprise Control Contract and architecture overview](https://github.com/manazafzal/frontier-enterprise-ai/tree/main/controls)
+
 ## Reproduce
 
 Follow the [v3 implementation and local test instructions](v3/README.md) and [1,400-case scenario report](v3/evidence/scenario-campaign/REPORT.md). The source release uses bounded fixtures and a seeded exact scheduling oracle; no customer deployment or external actions are claimed.

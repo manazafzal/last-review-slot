@@ -6,6 +6,7 @@ import pg from 'pg';
 import {Coordinator,conflictHash} from '../engine/coordinator.mjs';
 import {baseCase,multiCase} from '../engine/fixtures.mjs';
 import {hash,solve,verify} from '../engine/solver.mjs';
+import {prepareTailCase,TAIL_POLICY} from '../engine/tail-capacity.mjs';
 import {signEnvelope,verifyEnvelope,verifyHistoricalEnvelope,POLICY} from '../engine/signatures.mjs';
 import {verifyHistory} from '../engine/audit.mjs';
 import {createHandler} from '../supabase/functions/proofweave-v3/handler.mjs';
@@ -321,6 +322,38 @@ test('Actual PostgreSQL lifecycle, auth, rollback, race and append-only audit',a
     await checkReceipt(await control.transition(await transition(u,unknown,'EXPIRED')),'EXPIRED');
     assert.equal((await control.reserve(await request(u))).status,'UNRESOLVED_EXECUTION');
     pass('unknown_execution_no_automatic_reexecution');
+    // Compile the declared joint bound before authority, then exercise actual
+    // signed admission and the same durable fence/release machinery.
+    const uncompiled={...baseCase('tail-durable'),horizon:8,notice:4,
+      reviewers:[{id:'alice',skills:['compliance'],available:[]},
+        {id:'tail-reviewer',skills:['finance'],available:[2,3,4,5,6,7]}],
+      drafts:[{...baseCase().drafts[0],reviewBy:3,correctionBy:7}],
+      worlds:[{id:'clear',corrections:{}}]};
+    const tail=prepareTailCase(uncompiled,{version:TAIL_POLICY,maxCorrections:{a:2}});
+    assert.equal(tail.status,'READY_FOR_SIGNED_APPROVAL');
+    assert.notEqual(tail.evidenceHash,hash(uncompiled));
+    await seed(tail.case);
+    const ts=await snapshot(tail.case.caseId);
+    assert.equal((await control.reserve(await request(tail.case,{
+      approvals:[signature(uncompiled,ts)]}))).status,'NO_TRUSTED_APPROVAL');
+    const beforeTail=await projection();
+    const tailRequest=await request(tail.case);
+    const reservedTail=await control.reserve(tailRequest);await checkReceipt(reservedTail,'RESERVED');
+    const correctionSlots=reservedTail.payload.branches[tail.tailWorld].filter(x=>x.kind==='CORRECT');
+    assert.equal(correctionSlots.length,2);
+    const duringTail=await projection();
+    for(const slot of correctionSlots) {
+      assert.ok(reservedTail.payload.fences.some(x=>x.reviewer===slot.reviewer&&x.slot===slot.slot));
+      assert.ok(duringTail.active.some(x=>x.reviewer===slot.reviewer&&x.slot===slot.slot));
+    }
+    const releasedTail=await control.transition(await transition(tail.case,reservedTail,'CANCELLED'));
+    await checkReceipt(releasedTail,'CANCELLED');
+    assert.equal(releasedTail.payload.released.length,reservedTail.payload.holds.length);
+    assert.deepEqual((await projection()).active,beforeTail.active);
+    pass('tail_08_signed_joint_capacity_fenced_and_released',{
+      evidenceHash:tail.evidenceHash,tailWorld:tail.tailWorld,corrections:correctionSlots,
+      held:reservedTail.payload.holds,released:releasedTail.payload.released,
+      staleUncompiledApprovalDenied:true});
     const rows=await readRows(),p=await projection(), audit=verifyHistory(rows,p,'receipt-v3',signer.publicKey);
     assert.ok(audit.ok,JSON.stringify(audit));
     for(const row of rows) {
