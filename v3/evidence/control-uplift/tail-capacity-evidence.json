@@ -1,0 +1,184 @@
+{
+  "scope": "Local synthetic fixtures; actual disposable PostgreSQL, no human operational data or hosted effects.",
+  "baseCommit": "e4d958d",
+  "testRuntime": {
+    "node": "24.24.0",
+    "database": "PostgreSQL 17.12 (Debian 17.12-0+deb13u1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+  },
+  "unitTests": {
+    "pass": 39,
+    "fail": 0
+  },
+  "caseCount": 8,
+  "sourceInputSha256": {
+    "engine/tail-capacity.mjs": "c724b017dc8a72f1a38c5c2581de006d37d4a59ed4fce0fb5588c1f63adc6882",
+    "engine/solver.mjs": "0353a631c6673cfe040b6a094dab4fe4bd1cd9eb8e4d5703365009861fda54e8",
+    "engine/coordinator.mjs": "d0fc955f6f6691bff1e32ee97c5939adbcbd159ba49b19ebc665c3adcd8614fb",
+    "tests/tail-capacity.test.mjs": "ec6f469e223ac3d81aa908b7e5f2817fbb3042a7812d9aeabe6520f9c34b0a34",
+    "tests/postgres.test.mjs": "3f17ad0355145067beff5a35c7f5f20101409874f8c46b990dd1e6cca67b57fe",
+    "engine/fixtures.mjs": "b876ee783149ee817087f8d59f7db38efc8580fff2e7bd085f0ba86d70b4648f",
+    "db/001_proofweave.sql": "5383ed84494510b81403c07d55ad0e4bd8c7b8aaa36ec7f772203271f94e2b89"
+  },
+  "cases": [
+    {
+      "id": "tail-01",
+      "observed": {
+        "legacy": [
+          {
+            "reviewer": "alice",
+            "slot": 0
+          }
+        ],
+        "tail": [
+          {
+            "reviewer": "alice",
+            "slot": 0
+          },
+          {
+            "reviewer": "alice",
+            "slot": 2
+          },
+          {
+            "reviewer": "alice",
+            "slot": 3
+          }
+        ],
+        "evidenceHash": "4a772cb0e7a532badbffa63c032fe9dec2891a02a502fc54cd9d6d72617037c7",
+        "obligations": {
+          "a": 2
+        }
+      }
+    },
+    {
+      "id": "tail-02",
+      "observed": {
+        "legacy": "ADMIT_ALL",
+        "tail": "HOLD",
+        "held": [
+          {
+            "draft": "a",
+            "reason": "NO_FEASIBLE_INDIVIDUAL_PLAN"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tail-03",
+      "observed": {
+        "legacy": "ADMIT_ALL",
+        "tail": "PARTIAL",
+        "admitted": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "tail-04",
+      "observed": {
+        "status": "COMPUTE_WITHHELD",
+        "reason": "TAIL_BOUND_UNKNOWN",
+        "case": null,
+        "admitted": []
+      }
+    },
+    {
+      "id": "tail-05",
+      "observed": {
+        "outOfBounds": "TAIL_BOUND_OUTSIDE_SOLVER",
+        "contradiction": "TAIL_BOUND_CONTRADICTS_DECLARED_WORLD"
+      }
+    },
+    {
+      "id": "tail-06",
+      "observed": {
+        "worlds": 8,
+        "reused": "w7"
+      }
+    },
+    {
+      "id": "tail-07",
+      "observed": {
+        "status": "COMPUTE_WITHHELD",
+        "reason": "SEARCH_BUDGET",
+        "case": null,
+        "admitted": []
+      }
+    },
+    {
+      "id": "tail-08",
+      "observed": {
+        "evidenceHash": "279c4d71a49e41c980706a6a4c73646189316981bac9b2a27ce15db9785cffe6",
+        "tailWorld": "tail-capacity",
+        "corrections": [
+          {
+            "kind": "CORRECT",
+            "slot": 4,
+            "draft": "a",
+            "reviewer": "tail-reviewer"
+          },
+          {
+            "kind": "CORRECT",
+            "slot": 5,
+            "draft": "a",
+            "reviewer": "tail-reviewer"
+          }
+        ],
+        "held": [
+          {
+            "slot": 2,
+            "reviewer": "tail-reviewer"
+          },
+          {
+            "slot": 4,
+            "reviewer": "tail-reviewer"
+          },
+          {
+            "slot": 5,
+            "reviewer": "tail-reviewer"
+          }
+        ],
+        "released": [
+          {
+            "slot": 2,
+            "reviewer": "tail-reviewer"
+          },
+          {
+            "slot": 4,
+            "reviewer": "tail-reviewer"
+          },
+          {
+            "slot": 5,
+            "reviewer": "tail-reviewer"
+          }
+        ],
+        "staleUncompiledApprovalDenied": true
+      }
+    }
+  ],
+  "legacyCuratedReceiptControl": [
+    [
+      "multi-review",
+      3,
+      "ff645b2b1beb1d153bf0d35a555c2946e8b5f1ba2d0c47d8633da0e342e1992f"
+    ],
+    [
+      "reviewer-absent",
+      1,
+      "3cea179a96f9cdafca330aa301b4a082b90a25beee5597ce8a1f444e247cfc16"
+    ],
+    [
+      "capacity-conflict",
+      2,
+      "57f3b55e9c23ca4f072da104c00ca4c8f8f8eed734d230527645e4eff0ea6a65"
+    ]
+  ],
+  "databaseAudit": {
+    "ok": true,
+    "events": 66,
+    "active": 0,
+    "spent": 1,
+    "reservations": 32,
+    "consumed": 32,
+    "errors": []
+  }
+}
