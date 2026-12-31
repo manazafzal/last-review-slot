@@ -87,7 +87,7 @@ test('Actual PostgreSQL lifecycle, auth, rollback, race and append-only audit',a
     pass('rollback_no_reservation_no_receipt_no_slot');
     const timeBound=new Coordinator(operator,{...trust,planningMs:0});
     const tooLate=await timeBound.reserve(await request(c));
-    assert.deepEqual(tooLate,{status:'HOLD',reason:'TIME_BUDGET'});
+    assert.deepEqual(tooLate,{status:'COMPUTE_WITHHELD',reason:'TIME_BUDGET'});
     assert.deepEqual(await projection(),beforeRollback);
     pass('time_budget_fail_closed_before_mutation');
     // Real lock waiting crosses a nonzero solve/commit deadline.
