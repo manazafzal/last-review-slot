@@ -161,7 +161,7 @@ test('both tie breaks and accepted boundary, over-limit rejection, deterministic
   assert.throws(()=>solve({...boundary,drafts:[...boundary.drafts,d('extra',1)]}));
   assert.throws(()=>solve({...boundary,reviewers:[...boundary.reviewers,{id:'extra',skills:['f'],available:[]}]}));
   const exhausted=solve(boundary,1,2000);
-  assert.equal(exhausted.status,'HOLD');assert.equal(exhausted.reason,'SEARCH_BUDGET');
+  assert.equal(exhausted.status,'COMPUTE_WITHHELD');assert.equal(exhausted.reason,'SEARCH_BUDGET');
   assert.equal(exhausted.branches,undefined);
   console.log('BOUNDARY '+JSON.stringify({admitted:result.admitted,nodes:result.nodes,exhausted}));
 });

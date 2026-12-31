@@ -112,11 +112,12 @@ export class Coordinator {
       reserved:[...existing.values()].filter(x=>x.slot>s.elapsedThrough),drafts:c.drafts.map(d=>({...d,
       authority:accepted.has(d.id)?'ALLOW':'HOLD'}))};
     const planningStart=performance.now(),deadlineMs=s.nowMs+this.planningMs;
-    if(this.planningMs===0)return {status:'HOLD',reason:'TIME_BUDGET'};
+    if(this.planningMs===0)return {status:'COMPUTE_WITHHELD',reason:'TIME_BUDGET'};
     const plan=solve(effective,1250000,this.planningMs);
+    if(plan.status==='COMPUTE_WITHHELD')return {status:'COMPUTE_WITHHELD',reason:plan.reason};
     if(!plan.admitted.length)return {status:'HOLD',reason:plan.reason||'NO_FEASIBLE_AUTHORISED_DRAFT',plan};
     if(!verify(effective,plan).ok)throw Error('Plan verification failed');
-    if(performance.now()-planningStart>=this.planningMs)return {status:'HOLD',reason:'TIME_BUDGET'};
+    if(performance.now()-planningStart>=this.planningMs)return {status:'COMPUTE_WITHHELD',reason:'TIME_BUDGET'};
     const leaseExpires=s.now+r.leaseSeconds;
     const approvalExpires=Math.min(...plan.admitted.map(d=>accepted.get(d).payload.expiresAt));
     const epochs=new Map(s.epochs.map(x=>[x.reviewer+'@'+x.slot,x.epoch]));

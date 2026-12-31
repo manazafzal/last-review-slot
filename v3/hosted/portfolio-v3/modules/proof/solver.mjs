@@ -82,6 +82,17 @@ export function validate(input) {
 }
 const key = (r,s) => r+'@'+s;
 const cmpSlot = (a,b) => a.slot-b.slot || order(a.reviewer,b.reviewer);
+class SearchBound extends Error {
+  constructor(reason) { super(reason); this.reason=reason; }
+}
+function checkWall(budget) {
+  if (performance.now() >= budget.deadline) throw new SearchBound('TIME_BUDGET');
+}
+function visitNode(budget) {
+  checkWall(budget);
+  if (++budget.nodes>budget.limit) throw new SearchBound('SEARCH_BUDGET');
+}
+const unavailable = reason=>({status:'COMPUTE_WITHHELD',reason,admitted:[],scope:SCOPE});
 function cells(c) {
   const used = new Set(c.reserved.map(r=>key(r.reviewer,r.slot)));
   return c.reviewers.flatMap(r=>r.available.map(slot=>({reviewer:r.id,slot,skills:r.skills})))
@@ -112,7 +123,7 @@ function prefixSearch(c,selected,budget) {
     const haveAll = () => chosen.every(d=>base.has(d.id) &&
       (repair.get(d.id)||0)===(w.corrections[d.id]||0));
     function walk(i) {
-      if (++budget.nodes>budget.limit || performance.now()>budget.deadline) throw new RangeError('Exact search budget exceeded');
+      visitNode(budget);
       if (haveAll()) return [...trace];
       if (i===post.length) return null;
       const t = post[i];
@@ -138,7 +149,7 @@ function prefixSearch(c,selected,budget) {
     return walk(0);
   };
   function search(i) {
-    if (++budget.nodes>budget.limit || performance.now()>budget.deadline) throw new RangeError('Exact search budget exceeded');
+    visitNode(budget);
     if (i===pre.length) {
       if (chosen.some(d=>!done.has(d.id)&&d.reviewBy<c.notice)) return null;
       const branches={};
@@ -237,16 +248,18 @@ export function verify(c0,result) {
   return {ok:errors.length===0,errors:[...new Set(errors)]};
 }
 export function solve(c0,limit=1250000,maxMs=2000) {
+  if(!Number.isSafeInteger(limit)||limit<1||!Number.isFinite(maxMs)||maxMs<0)fail('Invalid search budget');
   const c=validate(c0), eligible=c.drafts.filter(d=>d.authority==='ALLOW').sort((a,b)=>order(a.id,b.id));
   const budget={nodes:0,limit,deadline:performance.now()+maxMs}; let selected=[], branches={}; let searched=0;
   try {
+    checkWall(budget);
     for(const subset of allSubsets(eligible)) {
       searched++;
       const found=prefixSearch(c,subset,budget);
       if(found) {selected=subset;branches=found;break;}
     }
   } catch(e) {
-    if(e instanceof RangeError) return {status:'HOLD',reason:'SEARCH_BUDGET',admitted:[],scope:SCOPE};
+    if(e instanceof SearchBound) return unavailable(e.reason);
     throw e;
   }
   const admitted=selected.map(d=>d.id), held=[];
@@ -254,7 +267,11 @@ export function solve(c0,limit=1250000,maxMs=2000) {
     if(d.authority!=='ALLOW') {held.push({draft:d.id,reason:'AUTHORITY_HOLD'});continue;}
     // Individual feasibility separates absence/skill obstruction from shared contention.
     let alone;
-    try { alone=prefixSearch(c,[d],budget); } catch { alone=undefined; }
+    try { alone=prefixSearch(c,[d],budget); } catch(e) {
+      if(!(e instanceof SearchBound))throw e;
+      if(e.reason==='TIME_BUDGET')return unavailable(e.reason);
+      alone=undefined;
+    }
     held.push({draft:d.id,reason:alone===null?'NO_FEASIBLE_INDIVIDUAL_PLAN':
       alone===undefined?'EXACT_EXPLANATION_BUDGET':'ROBUST_CAPACITY_CONTENTION'});
   }
@@ -263,5 +280,6 @@ export function solve(c0,limit=1250000,maxMs=2000) {
     inputHash:hash(c),admitted,held,branches,holds:unionOf(branches),searchedSubsets:searched,nodes:budget.nodes};
   const checked=verify(c,result);
   if(!checked.ok) throw Error('Independent verifier rejected plan: '+checked.errors.join(','));
+  if(performance.now()>=budget.deadline)return unavailable('TIME_BUDGET');
   return result;
 }

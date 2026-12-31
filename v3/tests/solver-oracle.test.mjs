@@ -90,7 +90,7 @@ test('multi-reviewer independent exact oracle and tamper/absence controls',()=>{
   assert.equal(verify(c,tamper).ok,false);
   const absent={...c,reviewers:c.reviewers.map(x=>x.id==='bob'?{...x,available:[]}:x)};
   assert.deepEqual(solve(absent).admitted,oracle(absent));
-  assert.equal(solve(c,1,0).reason,'SEARCH_BUDGET');
+  assert.equal(solve(c,1,0).reason,'TIME_BUDGET');
   for(const change of [{caseId:123},{horizon:3.1},{worlds:[]},{reviewers:[]}])assert.throws(()=>solve({...c,...change}));
   console.log('MULTI_EVIDENCE '+JSON.stringify({admitted:r.admitted,absent:solve(absent).admitted,branches:Object.keys(r.branches)}));
 });
