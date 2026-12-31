@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node engine/sync-solver.mjs --check && node --test tests/tail-capacity.test.mjs tests/solver-budget.test.mjs tests/solver-oracle.test.mjs tests/signatures.test.mjs tests/public-api.test.mjs tests/human-workflows.test.mjs tests/stratified-oracle.test.mjs tests/scenario-regressions.test.mjs",
+    "test": "node engine/sync-solver.mjs --check && node --test tests/tail-capacity.test.mjs tests/solver-budget.test.mjs tests/solver-oracle.test.mjs tests/signatures.test.mjs tests/public-api.test.mjs tests/human-workflows.test.mjs tests/stratified-oracle.test.mjs tests/scenario-regressions.test.mjs tests/triage-capacity.test.mjs",
     "solver:sync": "node engine/sync-solver.mjs --write",
     "solver:check": "node engine/sync-solver.mjs --check",
     "test:postgres": "bash tests/run-postgres.sh",

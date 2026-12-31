@@ -1,0 +1,26 @@
+[
+  {
+    "reviewers": 1,
+    "messages": 360,
+    "alerts": 180,
+    "flagged": 189,
+    "scheduled": 150,
+    "waiting": 39,
+    "missed": 1,
+    "scheduledAlerts": 142,
+    "waitingAlerts": 37,
+    "scope": "Synthetic four-message windows in file order. No actual human decisions."
+  },
+  {
+    "reviewers": 2,
+    "messages": 360,
+    "alerts": 180,
+    "flagged": 189,
+    "scheduled": 189,
+    "waiting": 0,
+    "missed": 1,
+    "scheduledAlerts": 179,
+    "waitingAlerts": 0,
+    "scope": "Synthetic four-message windows in file order. No actual human decisions."
+  }
+]
