@@ -22,7 +22,7 @@ node v3/engine/triage-capacity.mjs ../frontier-enterprise-ai/studies/alert-triag
 
 ## Verification
 
-**1,400 recorded scenarios** — [automated operator-style verification and public workload evidence](v3/evidence/scenario-campaign/REPORT.md). ProofWeave is one of the six featured systems in the wider portfolio; the repository slug is `last-review-slot`, retained so existing links keep working.
+**1,400 recorded scenarios** — [automated operator-style verification and public workload evidence](v3/evidence/scenario-campaign/REPORT.md). ProofWeave is one of the six featured systems in the wider portfolio; the repository is now named `proofweave`; former `last-review-slot` links resolve to this same repository.
 
 ## Reviewer-capacity assurance · bounded corrective scheduling
 
